@@ -91,12 +91,15 @@ function DraggableDeskArtifact({
         rotate: project.rotation,
       }}
       whileHover={{
-        scale: 1.04,
+        scale: 1.07,
+        y: -4,
+        filter: "drop-shadow(0 16px 20px rgba(0, 0, 0, 0.45))",
         cursor: "grab",
-        transition: { duration: 0.15 },
+        transition: { duration: 0.16 },
       }}
       whileTap={{
         scale: 0.98,
+        y: 0,
         cursor: "grabbing",
       }}
       style={{
@@ -146,61 +149,66 @@ export default function App() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Compute well-balanced coordinates that spread across the entire desk width and height
+  // Airy, non-overlapping coordinates with a protected top-left zone for the workspace intro card
   const getSpreadPositions = useCallback(() => {
-    const w = windowDimensions.width;
-    const h = windowDimensions.height;
+    const usableW = Math.max(1020, windowDimensions.width);
+    const usableH = Math.max(660, windowDimensions.height);
+
+    const c0 = Math.round(usableW * 0.045);
+    const c1 = Math.max(395, Math.round(usableW * 0.305));
+    const c2 = Math.round(usableW * 0.54);
+    const c3 = Math.min(usableW - 235, Math.round(usableW * 0.76));
 
     return {
-      // Zone 1: Far Left (Top) -> BusBuddy Campus Bus Notebook
+      // Far Left (Mid, safely below intro card) -> BusBuddy Spiral Notebook
       busbuddy: {
-        x: Math.max(25, Math.round(w * 0.04)),
-        y: Math.max(90, Math.round(h * 0.11)),
+        x: c0,
+        y: Math.max(206, Math.round(usableH * 0.29)),
       },
-      // Zone 2: Far Left (Bottom) -> Coffee Mug (Philosophy & System Design)
+      // Far Left (Bottom) -> Coffee Mug ("How My Brain Brews")
       "coffee-about": {
-        x: Math.max(35, Math.round(w * 0.06)),
-        y: Math.max(450, Math.round(h * 0.58)),
+        x: c0 + 48,
+        y: Math.min(usableH - 185, Math.max(485, Math.round(usableH * 0.69))),
       },
-      // Zone 3: Center-Left (Top) -> SIH Sovereign AI Omnitrix
+      // Center-Left (Top, right of intro card safe zone) -> Omnitrix Watch Dial
       omnitrix: {
-        x: Math.max(280, Math.round(w * 0.26)),
-        y: Math.max(90, Math.round(h * 0.13)),
+        x: c1 + 16,
+        y: Math.max(82, Math.round(usableH * 0.12)),
       },
-      // Zone 4: Center-Left (Bottom) -> Speech Recognition Cassette
+      // Center-Left (Bottom) -> Speech Recognition Cassette
       "speech-recognition": {
-        x: Math.max(290, Math.round(w * 0.28)),
-        y: Math.max(460, Math.round(h * 0.63)),
+        x: c1 - 18,
+        y: Math.min(usableH - 165, Math.max(465, Math.round(usableH * 0.67))),
       },
-      // Zone 5: Center-Right (Top) -> Noicee Command Center Floppy Disk
+      // Center-Right (Top) -> Noicee Dashboard Floppy Disk
       "noicee-dashboard": {
-        x: Math.max(540, Math.round(w * 0.51)),
-        y: Math.max(90, Math.round(h * 0.12)),
+        x: c2 + 10,
+        y: Math.max(96, Math.round(usableH * 0.14)),
       },
-      // Zone 6: Center-Bottom -> FloodSafe Incident Command Clipboard
+      // Center-Right (Bottom) -> FloodSafe Incident Command Clipboard
       "floodsafe-overview": {
-        x: Math.max(490, Math.round(w * 0.48)),
-        y: Math.max(450, Math.round(h * 0.57)),
+        x: c2 - 20,
+        y: Math.min(usableH - 230, Math.max(425, Math.round(usableH * 0.60))),
       },
-      // Zone 7: Center-Right (Mid) -> "NO BUGS // JUST FEATURES" Sticker
+      // Center Open Accent -> "NO BUGS // JUST FEATURES" Sticker
       sticker: {
-        x: Math.max(450, Math.round(w * 0.44)),
-        y: Math.max(370, Math.round(h * 0.45)),
+        x: c1 - 12,
+        y: Math.max(305, Math.round(usableH * 0.44)),
       },
-      // Zone 8: Right Side (Upper-Mid) -> Visual Hanoi Polaroid
+      // Right (Top) -> Visual Hanoi Polaroid
       "visual-hanoi": {
-        x: Math.min(w - 270, Math.max(760, Math.round(w * 0.72))),
-        y: Math.max(120, Math.round(h * 0.24)),
+        x: c3 - 10,
+        y: Math.max(84, Math.round(usableH * 0.12)),
       },
-      // Zone 9: Right Side (Lower-Mid) -> FloodSafe GIS Map Simulation
+      // Right (Bottom) -> FloodSafe GIS Radar Map Simulation
       "map-simulation": {
-        x: Math.min(w - 330, Math.max(720, Math.round(w * 0.70))),
-        y: Math.max(440, Math.round(h * 0.55)),
+        x: c3 - 26,
+        y: Math.min(usableH - 208, Math.max(442, Math.round(usableH * 0.62))),
       },
-      // Zone 10: Far Right (Top) -> Yellow Drafting Pencil
+      // Far Right Margin Accent -> Drafting Pencil
       pencil: {
-        x: Math.min(w - 80, Math.max(920, Math.round(w * 0.88))),
-        y: Math.max(110, Math.round(h * 0.18)),
+        x: Math.min(usableW - 62, c3 + 205),
+        y: Math.max(120, Math.round(usableH * 0.19)),
       },
     };
   }, [windowDimensions]);
@@ -356,16 +364,16 @@ export default function App() {
             <CoffeeStain
               className="absolute pointer-events-none"
               style={{
-                left: `${spreadPositions["coffee-about"].x - 20}px`,
-                top: `${spreadPositions["coffee-about"].y - 20}px`,
+                left: `${spreadPositions["coffee-about"].x + 14}px`,
+                top: `${spreadPositions["coffee-about"].y + 8}px`,
               }}
             />
             {/* Stain 2: Ambient ring on the right section */}
             <CoffeeStain
-              className="absolute pointer-events-none transform scale-80"
+              className="absolute pointer-events-none transform scale-75"
               style={{
-                left: `${spreadPositions["visual-hanoi"].x + 80}px`,
-                top: `${spreadPositions["visual-hanoi"].y + 160}px`,
+                left: `${spreadPositions["visual-hanoi"].x + 56}px`,
+                top: `${spreadPositions["visual-hanoi"].y + 150}px`,
               }}
             />
           </div>
@@ -446,8 +454,8 @@ export default function App() {
             </div>
           </header>
 
-          {/* Instructions Card Note Pinned at Top-Left */}
-          <InstructionsNote initial={{ x: 28, y: 56 }} />
+          {/* Instructions Card Note Pinned at Top-Left Safe Zone */}
+          <InstructionsNote initial={{ x: 28, y: 62 }} />
 
           {/* Draggable Ambient Desk Props Spread Across Center & Far Right */}
           <React.Fragment key={`decorations-${positionsKey}`}>

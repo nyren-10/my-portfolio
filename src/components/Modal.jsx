@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import rough from "roughjs/bin/rough";
@@ -9,7 +9,264 @@ import {
   RulerIcon,
   CloseIcon,
   ExternalLinkIcon,
+  CoffeeIcon,
+  BoltIcon,
+  LayersIcon,
+  CodeIcon,
 } from "./ui/Icons";
+
+const BRAIN_BLEND = [
+  {
+    label: "Architecture & Data Flows",
+    pct: 90,
+    caption: "Sketching clean boxes before typing code.",
+    barColor: "bg-amber-700",
+  },
+  {
+    label: "Backend & Real-Time Systems",
+    pct: 85,
+    caption: "WebSockets, APIs, and normalized Postgres tables.",
+    barColor: "bg-sky-700",
+  },
+  {
+    label: "Offline / Air-Gapped LLMs",
+    pct: 75,
+    caption: "Local Ollama models, zero cloud leaks.",
+    barColor: "bg-emerald-700",
+  },
+  {
+    label: "Docker & Shipping to Prod",
+    pct: 70,
+    caption: "One-command stacks that actually stay up.",
+    barColor: "bg-slate-800",
+  },
+];
+
+const COASTER_CARDS = [
+  {
+    id: "paper",
+    title: "Paper Before Code",
+    line: "Map routes and state before touching a keyboard.",
+    icon: ClipboardIcon,
+    bg: "bg-[#fef9c3]",
+  },
+  {
+    id: "mess",
+    title: "Embrace the Mess",
+    line: "Cross out spaghetti diagrams and redraw happily.",
+    icon: CodeIcon,
+    bg: "bg-[#fff1f2]",
+  },
+  {
+    id: "pipes",
+    title: "Real-Time Pipes",
+    line: "Live WebSockets turn guesswork into instant updates.",
+    icon: BoltIcon,
+    bg: "bg-[#eff6ff]",
+  },
+  {
+    id: "docker",
+    title: "Containerize Everything",
+    line: "If it worked once locally, box it up.",
+    icon: LayersIcon,
+    bg: "bg-[#ecfdf5]",
+  },
+];
+
+const CLEAN_TOOL_CHIPS = [
+  "Python",
+  "Flask",
+  "PostgreSQL",
+  "WebSockets",
+  "Docker",
+  "Gemini",
+  "Ollama",
+  "React",
+];
+
+const REFILL_QUOTES = [
+  "First diagram: 3 boxes. Fifth diagram: a subway map.",
+  "Two coffees in and I still trust the whiteboard.",
+  "If it works on my laptop, Docker makes it everyone's problem.",
+  "Half of debugging is staring quietly at the arrows.",
+  "Best architecture ideas show up right after closing the lid.",
+];
+
+function CoffeeSlipModal({ onClose }) {
+  const [selectedCard, setSelectedCard] = useState("paper");
+  const [quoteIdx, setQuoteIdx] = useState(0);
+  const [refills, setRefills] = useState(1);
+
+  const handleRefill = () => {
+    setQuoteIdx((i) => (i + 1) % REFILL_QUOTES.length);
+    setRefills((r) => r + 1);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.93, y: 12, rotate: -0.6 }}
+      animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+      exit={{ opacity: 0, scale: 0.93, y: 12 }}
+      transition={{ type: "spring", damping: 24, stiffness: 300 }}
+      className="relative w-full max-w-[568px] bg-[#fcf7ea] border-[3px] border-slate-950 rounded-xl shadow-[8px_10px_0px_rgba(15,23,42,0.85)] p-4 sm:p-5 text-slate-900 overflow-hidden"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Subtle Coffee-Ring Stain SVG */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 120 120"
+        className="pointer-events-none absolute -top-6 -right-6 w-28 h-28 opacity-20"
+        fill="none"
+      >
+        <circle
+          cx="60"
+          cy="60"
+          r="46"
+          stroke="#78350f"
+          strokeWidth="6"
+          strokeDasharray="34 8 44 10 22 6"
+          strokeLinecap="round"
+        />
+        <circle cx="58" cy="62" r="42" stroke="#b45309" strokeWidth="2" opacity="0.55" />
+      </svg>
+
+      {/* Receipt Top Masking Tape */}
+      <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-24 h-5 bg-[#fef08a]/85 border border-amber-300 -rotate-1 pointer-events-none" />
+
+      {/* Close Button */}
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-3.5 right-3.5 z-20 px-2.5 py-1 bg-white border-2 border-slate-900 rounded font-mono text-[10.5px] font-bold text-slate-900 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-700 transition-colors cursor-pointer flex items-center gap-1"
+        title="Close (Esc)"
+      >
+        <CloseIcon className="w-3 h-3" />
+        <span>ESC</span>
+      </button>
+
+      {/* Compact Café Order Slip Header */}
+      <header className="relative z-10 pr-16 pb-2.5 mb-3 border-b-2 border-dashed border-amber-900/35">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="inline-flex items-center gap-1 font-mono text-[9.5px] font-extrabold uppercase tracking-widest bg-amber-100 text-amber-950 border border-amber-400 px-2 py-0.5 rounded">
+            <CoffeeIcon className="w-3 h-3 text-amber-800" />
+            <span>ORDER #00{refills} // NYREN&apos;S ROAST</span>
+          </span>
+        </div>
+        <h2 className="font-hand text-3xl sm:text-[34px] font-extrabold text-slate-950 leading-none">
+          How My Brain Brews
+        </h2>
+        <p className="font-mono text-[11px] text-amber-900/80 mt-0.5">
+          A quick coaster slip of what keeps me tinkering late.
+        </p>
+      </header>
+
+      {/* Visual "Brain Blend" Ratio Bars */}
+      <section className="relative z-10 space-y-2 mb-3.5">
+        <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600">
+          <span>Brain Blend</span>
+          <span>Ratio</span>
+        </div>
+
+        <div className="space-y-1.5">
+          {BRAIN_BLEND.map((item, idx) => (
+            <div key={item.label} className="space-y-0.5">
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="font-sans font-bold text-slate-900 truncate">
+                  {item.label}
+                </span>
+                <span className="font-mono text-[10px] font-bold text-slate-600 shrink-0">
+                  {item.pct}%
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-amber-950/10 border border-slate-900/75 overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${item.pct}%` }}
+                  transition={{ duration: 0.45, delay: idx * 0.06, ease: "easeOut" }}
+                  className={`h-full rounded-full ${item.barColor}`}
+                />
+              </div>
+              <p className="font-sketch text-[15px] text-slate-600 leading-none pt-0.5">
+                {item.caption}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Interactive 2x2 Coaster Cards */}
+      <section className="relative z-10 grid grid-cols-2 gap-2.5 mb-3.5">
+        {COASTER_CARDS.map((card) => {
+          const Icon = card.icon;
+          const isActive = selectedCard === card.id;
+          return (
+            <motion.button
+              key={card.id}
+              type="button"
+              onClick={() => setSelectedCard(card.id)}
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className={`text-left rounded-lg border-2 p-2.5 transition-all cursor-pointer ${card.bg} ${
+                isActive
+                  ? "border-slate-950 shadow-[3px_3px_0px_#0f172a]"
+                  : "border-slate-700/70 shadow-[1px_2px_0px_rgba(15,23,42,0.28)] opacity-90 hover:opacity-100"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5 mb-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Icon className="w-3.5 h-3.5 text-slate-900 shrink-0" />
+                  <span className="font-hand text-base sm:text-[17px] font-extrabold text-slate-950 leading-tight pb-0.5 truncate">
+                    {card.title}
+                  </span>
+                </div>
+                {isActive && (
+                  <span className="w-2 h-2 rounded-full bg-amber-700 shrink-0" />
+                )}
+              </div>
+              <p className="font-sans text-[11px] text-slate-800 leading-snug">
+                {card.line}
+              </p>
+            </motion.button>
+          );
+        })}
+      </section>
+
+      {/* Clean Tool Chips (no # hashtags) */}
+      <div className="relative z-10 flex flex-wrap items-center gap-1.5 pb-2.5 mb-2 border-b-2 border-dashed border-amber-900/35">
+        {CLEAN_TOOL_CHIPS.map((tool) => (
+          <span
+            key={tool}
+            className="px-1.5 py-0.5 rounded bg-white border border-slate-800 font-mono text-[9.5px] font-bold text-slate-900 shadow-[1px_1px_0px_#0f172a]"
+          >
+            {tool}
+          </span>
+        ))}
+      </div>
+
+      {/* Footer: Playful Refill Cup Quote Cycler */}
+      <footer className="relative z-10 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={handleRefill}
+          className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#fef08a] hover:bg-[#fde047] border-2 border-slate-950 rounded-lg font-mono text-[11px] font-extrabold text-slate-950 shadow-[2px_2px_0px_#0f172a] transition-all cursor-pointer active:scale-95"
+        >
+          <CoffeeIcon className="w-3.5 h-3.5 text-amber-900" />
+          <span>Refill Cup</span>
+        </button>
+
+        <motion.p
+          key={quoteIdx}
+          initial={{ opacity: 0, y: 3 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18 }}
+          className="font-sketch text-base text-slate-700 leading-tight text-right flex-1 min-w-0"
+        >
+          &ldquo;{REFILL_QUOTES[quoteIdx]}&rdquo;
+        </motion.p>
+      </footer>
+    </motion.div>
+  );
+}
 
 export default function Modal({ project, onClose }) {
   const canvasRef = useRef(null);
@@ -58,6 +315,20 @@ export default function Modal({ project, onClose }) {
   }, [onClose]);
 
   if (!project) return null;
+
+  if (project.id === "coffee-about" || project.type === "coffee") {
+    return createPortal(
+      <AnimatePresence>
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md overflow-y-auto"
+          onClick={onClose}
+        >
+          <CoffeeSlipModal onClose={onClose} />
+        </div>
+      </AnimatePresence>,
+      document.body
+    );
+  }
 
   const modalContent = (
     <AnimatePresence>

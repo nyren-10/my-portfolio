@@ -7,7 +7,7 @@ import React from "react";
  */
 export default function FloodSafeOverviewItem() {
   return (
-    <div className="relative w-64 h-76 select-none group pointer-events-auto">
+    <div className="relative w-[168px] h-[202px] select-none group pointer-events-auto">
       <svg
         viewBox="0 0 240 290"
         className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"

@@ -7,7 +7,7 @@ export function CoffeeStain({ className = "", style = {} }) {
     <svg
       viewBox="0 0 160 160"
       style={style}
-      className={`w-36 h-36 opacity-30 pointer-events-none select-none transform-gpu ${className}`}
+      className={`w-28 h-28 opacity-30 pointer-events-none select-none transform-gpu ${className}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -52,7 +52,7 @@ export function DraggablePencil({ initial = { x: 1050, y: 380 }, rotation = 35, 
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.98, cursor: "grabbing" }}
       initial={{ x: initial.x, y: initial.y, rotate: rotation }}
-      className="absolute cursor-grab z-10 select-none w-10 h-72 pointer-events-auto"
+      className="absolute cursor-grab z-10 select-none w-7 h-[200px] pointer-events-auto"
     >
       <svg viewBox="0 0 40 280" className="w-full h-full drop-shadow-desk" fill="none">
         {/* Pencil eraser band */}
@@ -86,8 +86,8 @@ export function DraggableSticker({ initial = { x: 420, y: 460 }, rotation = -12,
       initial={{ x: initial.x, y: initial.y, rotate: rotation }}
       className="absolute cursor-grab z-10 select-none pointer-events-auto"
     >
-      <div className="bg-white border-2 border-slate-900 p-3 rounded-lg shadow-desk flex items-center gap-2 font-mono text-xs font-bold text-slate-950 transform rotate-1">
-        <RocketIcon className="w-4 h-4 text-rose-600" />
+      <div className="bg-white border-2 border-slate-900 px-2.5 py-1.5 rounded-md shadow-desk flex items-center gap-1.5 font-mono text-[10px] font-bold text-slate-950 transform rotate-1 whitespace-nowrap">
+        <RocketIcon className="w-3.5 h-3.5 text-rose-600 shrink-0" />
         <span>NO BUGS // JUST FEATURES</span>
       </div>
     </motion.div>
@@ -98,17 +98,16 @@ export function InstructionsNote({ initial = { x: 30, y: 20 } }) {
   return (
     <div
       style={{ left: initial.x, top: initial.y }}
-      className="absolute z-0 pointer-events-none select-none max-w-sm"
+      className="absolute z-20 pointer-events-none select-none max-w-[330px]"
     >
-      <div className="bg-[#fffbeb]/90 backdrop-blur-sm border border-amber-300 p-3 rounded shadow-sm text-xs font-mono text-amber-950">
-        <div className="flex items-center gap-2 font-bold mb-1 text-amber-900 border-b border-amber-200 pb-1">
-          <PinIcon className="w-3.5 h-3.5 text-amber-800" />
+      <div className="bg-[#fffbeb]/95 backdrop-blur-sm border-2 border-amber-300 px-3 py-2.5 rounded shadow-md text-xs font-mono text-amber-950">
+        <div className="flex items-center gap-1.5 font-bold mb-1 text-amber-900 border-b border-amber-200 pb-1 text-[11px]">
+          <PinIcon className="w-3.5 h-3.5 text-amber-800 shrink-0" />
           <span>DESK OF NYREN // WORKSPACE v2.0</span>
         </div>
-        <p className="text-[11px] text-amber-900/90 leading-relaxed font-sans">
-          • <span className="font-semibold">Drag & Toss:</span> Click & drag any artifact around the desk.
-          <br />
-          • <span className="font-semibold">Open GDD:</span> Click an item (Notebook, Floppy, Polaroid, Mug, Omnitrix, Cassette) to reveal its hand-drawn Design Blueprint.
+        <p className="text-[11px] text-amber-900/90 leading-snug font-sans">
+          <span className="font-semibold">Drag &amp; toss</span> any artifact across the mat, or{" "}
+          <span className="font-semibold">click</span> one to inspect its blueprint.
         </p>
       </div>
     </div>

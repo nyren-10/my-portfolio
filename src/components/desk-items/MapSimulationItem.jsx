@@ -2,7 +2,7 @@ import React from "react";
 
 export default function MapSimulationItem() {
   return (
-    <div className="relative w-72 h-64 select-none group pointer-events-auto">
+    <div className="relative w-[198px] h-[176px] select-none group pointer-events-auto">
       <svg
         viewBox="0 0 280 250"
         className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"

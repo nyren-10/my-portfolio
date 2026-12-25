@@ -2,7 +2,7 @@ import React from "react";
 
 export default function CassetteItem() {
   return (
-    <div className="relative w-64 h-48 select-none group pointer-events-auto">
+    <div className="relative w-[182px] h-[126px] select-none group pointer-events-auto">
       <svg
         viewBox="0 0 250 170"
         className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"

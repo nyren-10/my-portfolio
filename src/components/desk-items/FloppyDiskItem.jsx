@@ -2,7 +2,7 @@ import React from "react";
 
 export default function FloppyDiskItem() {
   return (
-    <div className="relative w-64 h-68 select-none group pointer-events-auto">
+    <div className="relative w-[172px] h-[180px] select-none group pointer-events-auto">
       <svg
         viewBox="0 0 240 250"
         className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"

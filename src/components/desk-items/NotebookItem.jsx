@@ -2,7 +2,7 @@ import React from "react";
 
 export default function NotebookItem() {
   return (
-    <div className="relative w-68 h-84 select-none group pointer-events-auto">
+    <div className="relative w-[180px] h-[228px] select-none group pointer-events-auto">
       {/* Notebook Paper with Spiral & Tape */}
       <svg
         viewBox="0 0 260 330"

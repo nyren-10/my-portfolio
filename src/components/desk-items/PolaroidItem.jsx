@@ -2,7 +2,7 @@ import React from "react";
 
 export default function PolaroidItem() {
   return (
-    <div className="relative w-64 h-72 select-none group pointer-events-auto">
+    <div className="relative w-[174px] h-[196px] select-none group pointer-events-auto">
       <svg
         viewBox="0 0 250 280"
         className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"

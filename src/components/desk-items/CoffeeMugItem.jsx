@@ -2,7 +2,7 @@ import React from "react";
 
 export default function CoffeeMugItem() {
   return (
-    <div className="relative w-56 h-56 select-none group pointer-events-auto">
+    <div className="relative w-[158px] h-[158px] select-none group pointer-events-auto">
       <svg
         viewBox="0 0 220 220"
         className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"
@@ -120,24 +120,25 @@ export default function CoffeeMugItem() {
 
         {/* Floating Pill Tag */}
         <rect
-          x="34"
-          y="180"
-          width="132"
-          height="20"
-          rx="10"
+          x="26"
+          y="179"
+          width="148"
+          height="22"
+          rx="11"
           fill="#1e293b"
           stroke="#475569"
           strokeWidth="1.5"
         />
         <text
-          x="38"
+          x="100"
           y="194"
+          textAnchor="middle"
           fontFamily="'Space Mono', monospace"
-          fontSize="7.5"
+          fontSize="8.5"
           fontWeight="bold"
           fill="#38bdf8"
         >
-          [ MY PROJECT INTERESTS ]
+          HOW MY BRAIN BREWS
         </text>
       </svg>
     </div>
