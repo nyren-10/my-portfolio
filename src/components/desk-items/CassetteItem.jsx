@@ -1,103 +1,168 @@
 import React from "react";
 
-/**
- * Analog audio cassette tape for the Python Basic Speech Recognition project.
- */
-export default function CassetteItem({ imageSrc }) {
+export default function CassetteItem() {
   return (
-    <div className="relative w-[238px] h-[152px] select-none group">
-      <div className="relative w-full h-full rounded-[9px] bg-gradient-to-b from-[#2b2e33] to-[#1b1d21] border border-[#101114] shadow-obj-rest group-hover:shadow-obj-lift transition-shadow duration-200 p-[10px]">
-        {/* Four tiny corner screws */}
+    <div className="relative w-64 h-48 select-none group pointer-events-auto">
+      <svg
+        viewBox="0 0 250 170"
+        className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <filter id="cassetteShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="2" dy="4" stdDeviation="3" floodColor="#000" floodOpacity="0.3" />
+          </filter>
+        </defs>
+
+        {/* Outer Cassette Plastic Body */}
+        <rect
+          x="10"
+          y="10"
+          width="230"
+          height="145"
+          rx="10"
+          fill="#1e293b"
+          stroke="#0f172a"
+          strokeWidth="3"
+          filter="url(#cassetteShadow)"
+        />
+
+        {/* Four Corner Screws */}
         {[
-          "top-[6px] left-[6px]",
-          "top-[6px] right-[6px]",
-          "bottom-[6px] left-[6px]",
-          "bottom-[6px] right-[6px]",
-        ].map((pos, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className={`absolute ${pos} w-[6px] h-[6px] rounded-full bg-[#696e75] border border-[#141619]`}
-          />
+          [20, 20],
+          [230, 20],
+          [20, 145],
+          [230, 145],
+        ].map(([cx, cy], i) => (
+          <g key={i}>
+            <circle cx={cx} cy={cy} r="3" fill="#64748b" />
+            <line x1={cx - 2} y1={cy} x2={cx + 2} y2={cy} stroke="#334155" strokeWidth="1" />
+          </g>
         ))}
 
-        {/* Paper cassette label */}
-        <div className="relative w-full h-[106px] rounded-[3px] bg-[#f4ede0] border border-[#221f1c]/20 overflow-hidden flex flex-col">
-          {/* Header band */}
-          <div className="h-[16px] bg-[#2d4b6b] border-b-2 border-[#c48a2c] px-2 flex items-center justify-between">
-            <span className="font-mono text-[7.5px] uppercase tracking-[0.12em] text-[#eef2f5]">
-              Side A · Python Voice
-            </span>
-            <span className="font-mono text-[7.5px] text-[#dce4ec]">06</span>
-          </div>
+        {/* Paper Label on Cassette */}
+        <path
+          d="M 25 24 L 225 24 L 210 120 L 40 120 Z"
+          fill="#f8fafc"
+          stroke="#cbd5e1"
+          strokeWidth="1.5"
+        />
 
-          {/* Middle label area with subtle hand-inked soundwave motif */}
-          <div className="relative flex-1 px-2.5 pt-1 overflow-hidden">
-            {imageSrc ? (
-              <img
-                src={imageSrc}
-                alt="Analog microphone and soundwave illustration"
-                className="absolute inset-0 w-full h-full object-cover opacity-55"
-                draggable="false"
-              />
-            ) : (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 210 90"
-                className="absolute inset-0 w-full h-full opacity-30 pointer-events-none"
-                fill="none"
-              >
-                <path
-                  d="M0 44 Q 14 26, 26 44 T 52 44 T 78 30 T 104 54 T 130 34 T 156 50 T 182 40 T 210 44"
-                  stroke="#2d4b6b"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M0 50 Q 18 62, 34 48 T 68 52 T 102 42 T 136 56 T 172 44 T 210 50"
-                  stroke="#c48a2c"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            )}
-            <div className="relative z-10 flex items-baseline justify-between">
-              <h3 className="font-hand text-[17px] font-bold text-[#1d1a16] leading-tight">
-                Speech Recognition
-              </h3>
-            </div>
-            <p className="relative z-10 font-mono text-[8.5px] text-[#3a342e] leading-none">
-              SpeechRecognition · pyttsx3
-            </p>
+        {/* Color stripe on label (Python Blue & Yellow) */}
+        <rect x="25" y="24" width="200" height="12" fill="#2563eb" />
+        <rect x="25" y="36" width="200" height="4" fill="#fbbf24" />
 
-            {/* Twin spool cutout window */}
-            <div className="relative z-10 mx-auto mt-1.5 w-[124px] h-[34px] rounded-[17px] bg-[#16181c] border border-[#474c54] flex items-center justify-between px-2.5">
-              {/* Left spool */}
-              <div className="w-[24px] h-[24px] rounded-full bg-[#e8e0cf] border-[3px] border-[#3d3832] flex items-center justify-center">
-                <div className="w-[8px] h-[8px] rounded-full bg-[#16181c]" />
-              </div>
-              {/* Magnetic tape bridge */}
-              <div className="flex-1 h-[10px] mx-1.5 bg-[#3a2618] border-y border-[#1e150e]" />
-              {/* Right spool */}
-              <div className="w-[24px] h-[24px] rounded-full bg-[#e8e0cf] border-[3px] border-[#3d3832] flex items-center justify-center">
-                <div className="w-[8px] h-[8px] rounded-full bg-[#16181c]" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom trapezoid guide ridge */}
-        <div
-          aria-hidden="true"
-          className="mx-auto mt-[5px] w-[148px] h-[18px] bg-[#14161a] border border-[#32363c]"
-          style={{ clipPath: "polygon(6% 0%, 94% 0%, 100% 100%, 0% 100%)" }}
+        <text
+          x="32"
+          y="33"
+          fontFamily="'Space Mono', monospace"
+          fontSize="7.5"
+          fontWeight="bold"
+          fill="#ffffff"
+          letterSpacing="0.8"
         >
-          <div className="flex items-center justify-around h-full px-6">
-            <span className="w-[7px] h-[7px] rounded-full bg-[#2b2e33] border border-[#494e56]" />
-            <span className="w-[7px] h-[7px] rounded-full bg-[#2b2e33] border border-[#494e56]" />
-          </div>
-        </div>
-      </div>
+          SIDE A • PYTHON VOICE REC • 60 MIN
+        </text>
+
+        {/* Handwritten Title */}
+        <text
+          x="35"
+          y="58"
+          fontFamily="'Caveat', cursive"
+          fontSize="17"
+          fontWeight="bold"
+          fill="#1e293b"
+        >
+          Speech Recognition
+        </text>
+        <text
+          x="35"
+          y="72"
+          fontFamily="'Patrick Hand', cursive"
+          fontSize="11"
+          fill="#475569"
+        >
+          • pyttsx3 TTS • Google Speech en-in
+        </text>
+
+        {/* Center Transparent Tape Window */}
+        <rect
+          x="65"
+          y="80"
+          width="120"
+          height="34"
+          rx="4"
+          fill="#0f172a"
+          stroke="#475569"
+          strokeWidth="1.5"
+        />
+
+        {/* Magnetic Tape Spools / Cog Wheels */}
+        {/* Left Spool */}
+        <g transform="translate(90, 97)">
+          <circle cx="0" cy="0" r="14" fill="#334155" />
+          <circle cx="0" cy="0" r="8" fill="#1e293b" />
+          {[0, 60, 120, 180, 240, 300].map((deg, idx) => (
+            <line
+              key={idx}
+              x1="0"
+              y1="-8"
+              x2="0"
+              y2="-13"
+              stroke="#cbd5e1"
+              strokeWidth="2"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+        </g>
+
+        {/* Right Spool */}
+        <g transform="translate(160, 97)">
+          <circle cx="0" cy="0" r="14" fill="#334155" />
+          <circle cx="0" cy="0" r="8" fill="#1e293b" />
+          {[0, 60, 120, 180, 240, 300].map((deg, idx) => (
+            <line
+              key={idx}
+              x1="0"
+              y1="-8"
+              x2="0"
+              y2="-13"
+              stroke="#cbd5e1"
+              strokeWidth="2"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+        </g>
+
+        {/* Center tape bridge line */}
+        <line x1="104" y1="97" x2="146" y2="97" stroke="#78350f" strokeWidth="6" />
+
+        {/* Bottom Trapezoid Guide Area */}
+        <polygon
+          points="55,152 195,152 185,128 65,128"
+          fill="#0f172a"
+          stroke="#334155"
+          strokeWidth="1.5"
+        />
+        <circle cx="85" cy="140" r="3.5" fill="#475569" />
+        <circle cx="165" cy="140" r="3.5" fill="#475569" />
+
+        {/* Interactive Cue Tag */}
+        <g transform="translate(85, 128)">
+          <rect x="0" y="0" width="80" height="15" rx="3" fill="#2563eb" />
+          <text
+            x="8"
+            y="11"
+            fontFamily="'Space Mono', monospace"
+            fontSize="7"
+            fill="#ffffff"
+            fontWeight="bold"
+          >
+            [ PLAY AUDIO GDD ]
+          </text>
+        </g>
+      </svg>
     </div>
   );
 }

@@ -1,76 +1,170 @@
 import React from "react";
 
-/**
- * Stacked Polaroid instant prints showing the wooden Tower of Hanoi illustration.
- */
-export default function PolaroidItem({ imageSrc }) {
+export default function PolaroidItem() {
   return (
-    <div className="relative w-[224px] select-none group">
-      {/* Second slightly offset print tucked underneath */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[#ebe4d6] border border-[#221f1c]/12 rounded-[2px] rotate-[6deg] translate-x-[5px] translate-y-[4px] shadow-sm"
-      />
+    <div className="relative w-64 h-72 select-none group pointer-events-auto">
+      <svg
+        viewBox="0 0 250 280"
+        className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <filter id="photoShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="2" dy="4" stdDeviation="3" floodColor="#000" floodOpacity="0.25" />
+          </filter>
+        </defs>
 
-      {/* Top main Polaroid print */}
-      <div className="relative bg-[#fcfaf4] border border-[#221f1c]/14 rounded-[2px] p-2.5 pb-4 shadow-obj-rest group-hover:shadow-obj-lift transition-shadow duration-200">
-        {/* Metallic wire paperclip anchored over top-left border */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 22 44"
-          className="absolute -top-3.5 left-4 w-[18px] h-9 z-20 pointer-events-none"
-          fill="none"
-          style={{ filter: "drop-shadow(1px 2px 2px rgba(0,0,0,0.28))" }}
-        >
-          <path
-            d="M7 13 L7 33 C7 37 15 37 15 33 L15 7 C15 2 3 2 3 7 L3 31 C3 40 19 40 19 31 L19 11"
-            stroke="#595d61"
-            strokeWidth="2.4"
-            strokeLinecap="round"
+        {/* Underlying rotated Polaroid photo for realistic "stack" feel */}
+        <g transform="rotate(7 125 140)">
+          <rect
+            x="20"
+            y="20"
+            width="200"
+            height="235"
+            rx="5"
+            fill="#ede8df"
+            stroke="#d4cebe"
+            strokeWidth="1.5"
           />
-          <path
-            d="M7 13 L7 33 C7 37 15 37 15 33 L15 7 C15 2 3 2 3 7 L3 31 C3 40 19 40 19 31 L19 11"
-            stroke="#d8dde0"
-            strokeWidth="0.9"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-        </svg>
+          <rect x="35" y="35" width="170" height="150" fill="#0f172a" />
+        </g>
 
-        {/* Photo window */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#232629] border border-[#221f1c]/12">
-          {imageSrc && (
-            <img
-              src={imageSrc}
-              alt="Wooden Tower of Hanoi puzzle illustration"
-              className="w-full h-full object-cover"
-              draggable="false"
+        {/* Main Top Polaroid Photo */}
+        <g transform="rotate(-3 125 140)">
+          {/* Cardboard frame */}
+          <rect
+            x="18"
+            y="12"
+            width="205"
+            height="242"
+            rx="6"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            strokeWidth="2"
+            filter="url(#photoShadow)"
+          />
+
+          {/* Photo Inner Window with Tower of Hanoi Illustration */}
+          <rect x="32" y="26" width="177" height="160" rx="3" fill="#090d16" />
+
+          {/* Visual Hanoi Simulation Graphic */}
+          <g transform="translate(32, 26)">
+            {/* Dark grid background */}
+            <rect x="0" y="0" width="177" height="160" fill="#0f172a" />
+
+            {/* Base platform */}
+            <rect x="15" y="135" width="147" height="8" rx="2" fill="#334155" />
+
+            {/* Rods A, B, C */}
+            {/* Rod A */}
+            <rect x="42" y="55" width="6" height="80" rx="3" fill="#64748b" />
+            <text x="41" y="152" fill="#94a3b8" fontSize="8" fontFamily="'Space Mono', monospace" fontWeight="bold">A</text>
+
+            {/* Rod B */}
+            <rect x="86" y="55" width="6" height="80" rx="3" fill="#64748b" />
+            <text x="85" y="152" fill="#94a3b8" fontSize="8" fontFamily="'Space Mono', monospace" fontWeight="bold">B</text>
+
+            {/* Rod C */}
+            <rect x="130" y="55" width="6" height="80" rx="3" fill="#64748b" />
+            <text x="129" y="152" fill="#94a3b8" fontSize="8" fontFamily="'Space Mono', monospace" fontWeight="bold">C</text>
+
+            {/* Disks stacked on Rod A (Actual hex spectrum from Nyren's code) */}
+            {/* Largest Disk (Rose) */}
+            <rect x="17" y="125" width="56" height="10" rx="3" fill="#FB7185" />
+            {/* Amber Disk */}
+            <rect x="21" y="114" width="48" height="10" rx="3" fill="#FBBF24" />
+            {/* Fuchsia Disk */}
+            <rect x="25" y="103" width="40" height="10" rx="3" fill="#E879F9" />
+            {/* Violet Disk */}
+            <rect x="29" y="92" width="32" height="10" rx="3" fill="#A78BFA" />
+
+            {/* Moving Disk on Rod C (Teal Disk) */}
+            <rect x="121" y="125" width="24" height="10" rx="3" fill="#2DD4BF" />
+
+            {/* Curved Motion Arc of Sky Disk translating */}
+            <path
+              d="M 45 90 Q 88 35, 133 90"
+              stroke="#38BDF8"
+              strokeWidth="2"
+              strokeDasharray="4 3"
+              fill="none"
             />
-          )}
-          {/* Subtle instant-film sheen */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(125deg, rgba(255,255,255,0.12) 0%, transparent 38%, rgba(0,0,0,0.08) 100%)",
-            }}
-          />
-        </div>
+            {/* Floating Sky-400 Disk mid-air */}
+            <rect x="79" y="38" width="20" height="9" rx="3" fill="#38BDF8" stroke="#fff" strokeWidth="1" />
 
-        {/* Handwritten caption */}
-        <div className="mt-2.5 px-0.5 flex items-baseline justify-between gap-2">
-          <div>
-            <h3 className="font-hand text-[20px] font-bold text-[#1d1a16] leading-none">
-              Visual Hanoi
-            </h3>
-            <p className="font-mono text-[9.5px] text-[#6d645a] mt-1">
-              recursion · 2ⁿ − 1 moves
-            </p>
-          </div>
-          <span className="font-mono text-[9.5px] text-[#8a8074]">04</span>
-        </div>
-      </div>
+            {/* Top HUD badge */}
+            <rect x="8" y="8" width="70" height="16" rx="4" fill="#1e293b" opacity="0.9" />
+            <text x="14" y="19" fill="#2dd4bf" fontSize="8" fontFamily="'Space Mono', monospace" fontWeight="bold">2^n - 1 MOVES</text>
+          </g>
+
+          {/* Glossy glare line over photo */}
+          <path
+            d="M 35 28 L 195 28 L 80 180 Z"
+            fill="white"
+            opacity="0.06"
+          />
+
+          {/* Handwritten Polaroid Caption */}
+          <text
+            x="40"
+            y="214"
+            fontFamily="'Caveat', cursive"
+            fontSize="21"
+            fontWeight="bold"
+            fill="#0f172a"
+          >
+            Visual Hanoi Solver
+          </text>
+          <text
+            x="40"
+            y="232"
+            fontFamily="'Patrick Hand', cursive"
+            fontSize="12"
+            fill="#64748b"
+          >
+            React 19 • Framer Motion • Recursion
+          </text>
+
+          {/* Metallic Paperclip on top-left corner */}
+          <g transform="translate(42, 6)">
+            <path
+              d="M 8 0 L 8 36 A 6 6 0 0 0 20 36 L 20 8 A 10 10 0 0 0 0 8 L 0 42 A 14 14 0 0 0 28 42 L 28 12"
+              stroke="#64748b"
+              strokeWidth="3"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d="M 8 0 L 8 36 A 6 6 0 0 0 20 36 L 20 8 A 10 10 0 0 0 0 8 L 0 42 A 14 14 0 0 0 28 42 L 28 12"
+              stroke="#e2e8f0"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </g>
+
+          {/* Click to inspect sticker */}
+          <rect
+            x="132"
+            y="226"
+            width="78"
+            height="18"
+            rx="4"
+            fill="#0d9488"
+          />
+          <text
+            x="139"
+            y="238"
+            fontFamily="'Space Mono', monospace"
+            fontSize="8"
+            fontWeight="bold"
+            fill="#ffffff"
+          >
+            VIEW SOLVER ↗
+          </text>
+        </g>
+      </svg>
     </div>
   );
 }

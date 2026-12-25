@@ -1,78 +1,225 @@
 import React from "react";
-import paperCream from "../../assets/paper-cream.jpg";
-import TapeStrip from "../ui/TapeStrip";
 
-/**
- * Physical spiral Field Notes notebook holding the BusBuddy postcard illustration.
- * Zero tacky buttons baked into the object — reads like an actual desk artifact.
- */
-export default function NotebookItem({ imageSrc }) {
+export default function NotebookItem() {
   return (
-    <div className="relative w-[224px] select-none group">
-      {/* Underlying cover board peeking out for physical thickness */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-[4px] -right-[4px] left-[10px] rounded-r-[4px] bg-[#2a3136] shadow-obj-rest group-hover:shadow-obj-lift transition-shadow duration-200"
-      />
-
-      {/* Main cream notebook sheet */}
-      <div
-        style={{ backgroundImage: `url(${paperCream})` }}
-        className="relative surface-paper rounded-r-[4px] rounded-l-[2px] border border-[#221f1c]/22 pl-8 pr-3.5 pt-3.5 pb-4"
+    <div className="relative w-68 h-84 select-none group pointer-events-auto">
+      {/* Notebook Paper with Spiral & Tape */}
+      <svg
+        viewBox="0 0 260 330"
+        className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Subtle margin ruling & graph texture */}
-        <div className="absolute inset-0 paper-lines opacity-75 pointer-events-none rounded-r-[4px]" />
-        <div
-          aria-hidden="true"
-          className="absolute top-0 bottom-0 left-[26px] w-px bg-[#b85a4d]/45 pointer-events-none"
+        <defs>
+          <pattern
+            id="notebookGrid"
+            width="14"
+            height="14"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 14 0 L 0 0 0 14"
+              fill="none"
+              stroke="#cfd8dc"
+              strokeWidth="0.8"
+              opacity="0.85"
+            />
+          </pattern>
+          <filter id="spiralShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="1" dy="2" stdDeviation="1" floodColor="#000" floodOpacity="0.3" />
+          </filter>
+        </defs>
+
+        {/* Notebook Cover Back Shadow / Thickness */}
+        <rect x="18" y="10" width="232" height="312" rx="8" fill="#1e293b" />
+        <rect x="22" y="6" width="230" height="312" rx="6" fill="#334155" />
+
+        {/* Top Paper Page with Grid Pattern */}
+        <rect x="28" y="2" width="224" height="314" rx="4" fill="#fafafa" />
+        <rect x="28" y="2" width="224" height="314" rx="4" fill="url(#notebookGrid)" />
+
+        {/* Left Margin Red Rule Line */}
+        <line x1="60" y1="2" x2="60" y2="316" stroke="#f87171" strokeWidth="1.2" opacity="0.75" />
+
+        {/* Spiral Binding Holes & Metallic Rings */}
+        {[20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 310].map((y, i) => (
+          <g key={i}>
+            <circle cx="34" cy={y} r="4" fill="#475569" opacity="0.6" />
+            <circle cx="34" cy={y} r="3" fill="#1e293b" />
+            <path
+              d={`M 14 ${y - 4} C 8 ${y - 2}, 8 ${y + 6}, 36 ${y + 3}`}
+              stroke="#94a3b8"
+              strokeWidth="3"
+              strokeLinecap="round"
+              fill="none"
+              filter="url(#spiralShadow)"
+            />
+            <path
+              d={`M 16 ${y - 3} C 12 ${y - 1}, 12 ${y + 4}, 34 ${y + 2}`}
+              stroke="#f1f5f9"
+              strokeWidth="1"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </g>
+        ))}
+
+        {/* Washi Tape Strip at Top-Right */}
+        <polygon
+          points="180,0 240,-2 238,22 178,20"
+          fill="#fbbf24"
+          opacity="0.8"
+          transform="rotate(3 210 10)"
         />
 
-        {/* Wire spiral binding along the left spine */}
-        <div
-          aria-hidden="true"
-          className="absolute -left-[6px] top-3 bottom-3 w-6 flex flex-col justify-between pointer-events-none"
-        >
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <div key={i} className="relative flex items-center">
-              <span className="w-[18px] h-[7px] rounded-full border-[2px] border-[#6b7075] border-r-transparent bg-transparent block -rotate-[6deg] shadow-[0_1px_1px_rgba(0,0,0,0.28)]" />
-              <span className="w-[5px] h-[5px] rounded-full bg-[#241c17] -ml-[4px] shrink-0" />
-            </div>
-          ))}
-        </div>
-
-        {/* Taped Udaipur campus bus illustration */}
-        <div className="relative bg-[#fcfaf4] p-1 border border-[#221f1c]/15 shadow-sm">
-          <TapeStrip
-            className="absolute -top-2 right-2 z-10"
-            width="w-12"
-            height="h-3.5"
-            rotation={7}
+        {/* Hand-drawn CAMPUS BUS DOODLE */}
+        <g transform="translate(75, 40)">
+          {/* Bus Body */}
+          <rect
+            x="0"
+            y="12"
+            width="135"
+            height="70"
+            rx="12"
+            fill="#facc15"
+            stroke="#1e293b"
+            strokeWidth="3"
+            strokeLinejoin="round"
           />
-          <div className="aspect-[4/3] w-full overflow-hidden bg-[#2b3030]">
-            {imageSrc && (
-              <img
-                src={imageSrc}
-                alt="Yellow college bus driving along Udaipur lake hills"
-                className="w-full h-full object-cover"
-                draggable="false"
-              />
-            )}
-          </div>
-        </div>
+          {/* Bus Roof Bump */}
+          <rect
+            x="18"
+            y="6"
+            width="90"
+            height="10"
+            rx="4"
+            fill="#eab308"
+            stroke="#1e293b"
+            strokeWidth="2.5"
+          />
 
-        {/* Quiet handwritten caption */}
-        <div className="relative mt-3 space-y-0.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-hand text-[22px] font-bold text-[#1d1a16] leading-none">
-              BusBuddy
-            </h3>
-            <span className="font-mono text-[9.5px] text-[#7c7368]">01</span>
-          </div>
-          <p className="font-sans text-[11px] text-[#575048] leading-snug">
-            Live campus bus tracker · WebSockets &amp; Postgres
-          </p>
-        </div>
-      </div>
+          {/* Front Windshield */}
+          <rect
+            x="96"
+            y="20"
+            width="32"
+            height="30"
+            rx="5"
+            fill="#e0f2fe"
+            stroke="#1e293b"
+            strokeWidth="2.5"
+          />
+          {/* Side Windows */}
+          <rect x="12" y="20" width="24" height="22" rx="3" fill="#e0f2fe" stroke="#1e293b" strokeWidth="2" />
+          <rect x="42" y="20" width="24" height="22" rx="3" fill="#e0f2fe" stroke="#1e293b" strokeWidth="2" />
+          <rect x="72" y="20" width="18" height="22" rx="3" fill="#e0f2fe" stroke="#1e293b" strokeWidth="2" />
+
+          {/* Window Reflections */}
+          <line x1="98" y1="24" x2="115" y2="44" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="14" y1="23" x2="26" y2="38" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+
+          {/* Bus Headlight */}
+          <circle cx="132" cy="62" r="5" fill="#fef08a" stroke="#1e293b" strokeWidth="2" />
+          {/* Bus Taillight */}
+          <rect x="-2" y="58" width="5" height="10" rx="2" fill="#ef4444" stroke="#1e293b" strokeWidth="1.5" />
+
+          {/* Wheels */}
+          <g>
+            <circle cx="32" cy="82" r="13" fill="#1e293b" />
+            <circle cx="32" cy="82" r="5" fill="#94a3b8" stroke="#0f172a" strokeWidth="2" />
+            <circle cx="106" cy="82" r="13" fill="#1e293b" />
+            <circle cx="106" cy="82" r="5" fill="#94a3b8" stroke="#0f172a" strokeWidth="2" />
+          </g>
+
+          {/* Destination Board */}
+          <rect x="94" y="14" width="34" height="6" rx="2" fill="#0f172a" />
+          <text x="96" y="19" fill="#22c55e" fontSize="5" fontFamily="monospace" fontWeight="bold">CAMPUS LIVE</text>
+        </g>
+
+        {/* Hand-drawn Route Map & Doodles */}
+        <g transform="translate(68, 150)">
+          <path
+            d="M 10 25 Q 50 5, 85 30 T 150 18"
+            stroke="#3b82f6"
+            strokeWidth="3"
+            strokeDasharray="4 3"
+            fill="none"
+          />
+          <circle cx="10" cy="25" r="4.5" fill="#3b82f6" stroke="#fff" strokeWidth="1.5" />
+          <circle cx="85" cy="30" r="4.5" fill="#10b981" stroke="#fff" strokeWidth="1.5" />
+          <circle cx="150" cy="18" r="4.5" fill="#ef4444" stroke="#fff" strokeWidth="1.5" />
+          <text x="75" y="42" fill="#64748b" fontSize="8" fontFamily="'Patrick Hand', cursive">Hostel -&gt; Campus</text>
+        </g>
+
+        {/* Handwritten Title & Real Project Description */}
+        <text
+          x="72"
+          y="222"
+          fontFamily="'Caveat', cursive"
+          fontSize="24"
+          fontWeight="bold"
+          fill="#0f172a"
+        >
+          BusBuddy Platform
+        </text>
+        <text
+          x="72"
+          y="240"
+          fontFamily="'Patrick Hand', cursive"
+          fontSize="12.5"
+          fill="#334155"
+        >
+          • Complete College Bus Tracking System
+        </text>
+        <text
+          x="72"
+          y="256"
+          fontFamily="'Patrick Hand', cursive"
+          fontSize="12.5"
+          fill="#334155"
+        >
+          • Student App • Driver GPS • Admin
+        </text>
+        <text
+          x="72"
+          y="272"
+          fontFamily="'Patrick Hand', cursive"
+          fontSize="12.5"
+          fill="#334155"
+        >
+          • WebSockets • Node/Express • Postgres
+        </text>
+        <text
+          x="72"
+          y="288"
+          fontFamily="'Caveat', cursive"
+          fontSize="13"
+          fontWeight="bold"
+          fill="#b45309"
+        >
+          Idea, Lead Dev & Full-Stack + DevOps
+        </text>
+
+        {/* Interactive Badge / Click Cue */}
+        <rect
+          x="72"
+          y="298"
+          width="130"
+          height="19"
+          rx="4"
+          fill="#0284c7"
+        />
+        <text
+          x="80"
+          y="311"
+          fontFamily="'Space Mono', monospace"
+          fontSize="8.5"
+          fill="#ffffff"
+          fontWeight="bold"
+        >
+          FULL ECOSYSTEM GDD ↗
+        </text>
+      </svg>
     </div>
   );
 }
