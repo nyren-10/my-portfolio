@@ -1,330 +1,269 @@
 import React from "react";
 import { motion } from "framer-motion";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  CodeIcon,
-  CpuIcon,
-  TerminalIcon,
-  UserIcon,
-  SparkleStarIcon,
-  TargetIcon,
-  GearIcon,
-} from "../ui/Icons";
-import {
-  PythonLogo,
-  NodeLogo,
-  ReactLogo,
-  PostgresLogo,
-  DockerLogo,
-  GeminiLogo,
-} from "../ui/TechLogos";
+import woodDesk from "../../assets/wood-desk.jpg";
+import paperCream from "../../assets/paper-cream.jpg";
+import TapeStrip from "../ui/TapeStrip";
 import AvatarDoodle from "../character/AvatarDoodle";
+import { ArrowLeftIcon, ArrowRightIcon } from "../ui/Icons";
 
-export default function AboutMeSection({ onBackToCover, onGoToProjects }) {
+/**
+ * Chapter 01 — About Mayank Teli.
+ * Structured like an open personal notebook spread (editorial serif + humanist body + quiet pen notes).
+ * Preserves the exact navigation requested:
+ *   - Top bar: single "← Book Cover" button on the left (no duplicate desk button up top)
+ *   - Bottom band: single dark "Explore My Desk →" button inside the game-dev dream note
+ *   - Languages explicitly listed as Mayank wrote them: C, Cpp, Python, HTML, CSS, Javascript, PostgreSQL
+ */
+export default function AboutMeSection({ onBackToCover, onGoToProjects, avatarSrc }) {
+  const languages = [
+    "C",
+    "Cpp",
+    "Python",
+    "HTML",
+    "CSS",
+    "Javascript",
+    "PostgreSQL",
+  ];
+
+  const hobbies = [
+    {
+      title: "Writing Poetry",
+      note: "Whenever thoughts pile up or a line sticks in my head. My favorite way to write outside pure logic.",
+    },
+    {
+      title: "Quick Doodles",
+      note: "Grabbing a pen and sketching silly characters, faces, and margin cartoons when I'm thinking through an idea.",
+    },
+    {
+      title: "Cozy Games",
+      note: "Slow games where you can admire thoughtful design: Animal Crossing: New Horizons, Pokémon: Let's Go, Pikachu!, and Minecraft.",
+    },
+    {
+      title: "Mystery Novels",
+      note: "Not often—only when I actually have a quiet stretch—but a good detective thriller pulls me right in.",
+    },
+  ];
+
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#1a1410] flex items-center justify-center select-none">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 bg-desk-wood opacity-80 pointer-events-none" />
-      <div className="absolute inset-0 lamp-glow pointer-events-none z-10" />
+    <div
+      style={{ backgroundImage: `url(${woodDesk})` }}
+      className="relative min-h-screen w-full surface-wood flex flex-col"
+    >
+      <div className="fixed inset-0 studio-vignette z-0" />
 
-      {/* Main Full-Screen Open Dossier Spread */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.98 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="relative w-full h-full bg-[#fbf9f4] flex flex-col justify-between overflow-hidden z-20 border-[6px] border-[#2c1d11] shadow-2xl"
-      >
-        {/* Graph paper texture */}
-        <div className="absolute inset-0 bg-graph-paper opacity-50 pointer-events-none" />
+      {/* Quiet top bar — only "Book Cover" on left, chapter label centered */}
+      <header className="sticky top-0 z-30 px-4 sm:px-8 py-3 bg-[#f6f0e4]/95 border-b border-[#221f1c]/15 backdrop-blur-sm flex items-center justify-between">
+        <button
+          onClick={onBackToCover}
+          className="inline-flex items-center gap-2 px-3 py-1.5 text-[#221f1c] hover:bg-[#221f1c]/6 font-mono text-xs border border-[#221f1c]/22 rounded-[2px] transition-colors cursor-pointer"
+        >
+          <ArrowLeftIcon className="w-3.5 h-3.5" />
+          <span>Book Cover</span>
+        </button>
 
-        {/* Top Header Bar */}
-        <header className="relative z-30 px-4 sm:px-8 py-3 border-b-3 border-slate-950 bg-white/90 backdrop-blur-sm flex items-center justify-between">
-          <button
-            onClick={onBackToCover}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-950 border-2 border-slate-950 rounded-lg font-mono text-xs font-bold shadow-[2px_2px_0px_#0f172a] transition-all active:scale-95 cursor-pointer"
-          >
-            <ArrowLeftIcon className="w-3.5 h-3.5" />
-            <span>Book Cover</span>
-          </button>
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6d645a]">
+          Chapter 01 · About Me
+        </span>
 
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-extrabold text-slate-700 bg-slate-200/90 px-3.5 py-1 rounded border border-slate-400">
-              CHAPTER 01 // ABOUT MAYANK TELI
-            </span>
-          </div>
+        <div className="w-[100px] hidden sm:block" aria-hidden="true" />
+      </header>
 
-          <div className="w-[105px] hidden sm:block pointer-events-none" />
-        </header>
+      {/* Open notebook page resting on the wooden desk */}
+      <main className="relative z-10 flex-1 px-3 sm:px-8 py-8 sm:py-12">
+        <motion.article
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          style={{ backgroundImage: `url(${paperCream})` }}
+          className="relative max-w-4xl mx-auto surface-paper shadow-book border border-[#221f1c]/15 px-6 sm:px-12 md:px-16 py-10 sm:py-14 space-y-12 text-[#221f1c]"
+        >
+          <TapeStrip
+            className="absolute -top-3 left-10"
+            width="w-24"
+            height="h-6"
+            rotation={-2.5}
+          />
+          <TapeStrip
+            className="absolute -top-3 right-12 hidden sm:block"
+            width="w-20"
+            height="h-5"
+            rotation={3}
+          />
 
-        {/* Scrollable Chapter Content */}
-        <div className="relative z-20 flex-1 overflow-y-auto custom-scrollbar p-6 sm:p-10 space-y-6 max-w-5xl mx-auto w-full">
-          
-          {/* ======================================================== */}
-          {/* WHO I AM: Personal Introduction */}
-          {/* ======================================================== */}
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 bg-white/90 p-6 sm:p-7 rounded-xl border-3 border-slate-950 shadow-[4px_4px_0px_#0f172a]">
-            <AvatarDoodle className="w-24 h-24 sm:w-28 sm:h-28 shrink-0" />
-            
-            <div className="text-center sm:text-left flex-1 space-y-2">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <span className="px-3 py-0.5 bg-slate-950 text-white font-mono text-xs font-bold rounded">
-                  MAYANK TELI // @nyren-10
-                </span>
-                <span className="px-2.5 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[11px] font-bold rounded">
-                  Udaipur, Rajasthan
-                </span>
-                <span className="px-2.5 py-0.5 bg-blue-100 text-blue-900 border border-blue-300 font-mono text-[11px] font-bold rounded">
-                  Techno NJR Institute of Technology
-                </span>
+          {/* 1. Opening intro — editorial asymmetry */}
+          <section className="flex flex-col sm:flex-row items-center sm:items-start gap-7 sm:gap-10 pb-10 border-b border-[#221f1c]/15">
+            <div className="shrink-0 flex flex-col items-center">
+              <div className="relative w-32 h-32 sm:w-36 sm:h-36 bg-[#fcf8ef] p-1.5 border border-[#221f1c]/18 shadow-paper -rotate-[2deg]">
+                {avatarSrc ? (
+                  <img
+                    src={avatarSrc}
+                    alt="Sketch portrait of Mayank Teli"
+                    className="w-full h-full object-cover ink-blend"
+                  />
+                ) : (
+                  <AvatarDoodle className="w-full h-full" />
+                )}
               </div>
-
-              <h1 className="text-3xl sm:text-4xl font-extrabold font-hand text-slate-950 leading-tight">
-                Hey, I'm Mayank!
-              </h1>
-              
-              <p className="font-sans text-sm sm:text-base text-slate-800 leading-relaxed font-normal">
-                I'm from Udaipur, Rajasthan, currently pursuing my B.Tech degree at <strong>Techno NJR Institute of Technology</strong>. My heart is set on becoming a <strong>game developer and game designer</strong>, but right now I'm having a blast exploring around <strong>full-stack development</strong> and getting my hands dirty with <strong>DevOps</strong>.
-              </p>
-              
-              <p className="font-sans text-sm sm:text-base text-slate-800 leading-relaxed font-normal">
-                Whenever I start a project, you'll rarely see me type code right away. I genuinely love sitting down with a pen and notebook, drawing out the system architecture, and mapping out the data flows to figure out the cleanest way things can connect—even if I end up creating a mess and having to redraw it multiple times!
-              </p>
-
-              {/* Quick Tech Badge Strip */}
-              <div className="pt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-700">
-                <span className="font-bold text-slate-900">Tech I fiddle with:</span>
-                <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">
-                  <PythonLogo className="w-3.5 h-3.5" /> Python / Flask
-                </span>
-                <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">
-                  <ReactLogo className="w-3.5 h-3.5" /> React 19
-                </span>
-                <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">
-                  <PostgresLogo className="w-3.5 h-3.5" /> PostgreSQL
-                </span>
-                <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">
-                  <DockerLogo className="w-3.5 h-3.5" /> Docker
-                </span>
-                <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">
-                  <GeminiLogo className="w-3.5 h-3.5" /> LLMs (Gemini & Ollama)
-                </span>
-              </div>
-
-              {/* Languages I Know & Active Learning */}
-              <div className="mt-3 p-3.5 bg-amber-50/80 border-2 border-amber-300 rounded-lg space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-amber-950">
-                    Languages I Know:
-                  </span>
-                  <span className="font-mono text-[10px] text-amber-800 font-semibold bg-amber-200/70 px-2 py-0.5 rounded border border-amber-400">
-                    ...and still learning them!
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {[
-                    "C",
-                    "Cpp",
-                    "Python",
-                    "HTML",
-                    "CSS",
-                    "Javascript",
-                    "PostgreSQL",
-                  ].map((lang) => (
-                    <span
-                      key={lang}
-                      className="px-2.5 py-1 bg-white text-slate-950 border-2 border-slate-950 rounded font-mono text-xs font-bold shadow-[2px_2px_0px_#0f172a]"
-                    >
-                      {lang}
-                    </span>
-                  ))}
-                </div>
-                <p className="font-sans text-xs text-slate-700 pt-0.5">
-                  Languages: <strong>C, Cpp, Python, HTML, CSS, Javascript, PostgreSQL</strong>—and still learning them and getting better each day.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* ======================================================== */}
-          {/* HOW I THINK & HOW I BUILD */}
-          {/* ======================================================== */}
-          <div className="bg-white/90 p-6 rounded-xl border-3 border-slate-950 shadow-[4px_4px_0px_#0f172a] space-y-3">
-            <div className="flex items-center gap-2 border-b-2 border-slate-200 pb-2">
-              <CodeIcon className="w-5 h-5 text-amber-700" />
-              <h2 className="font-hand text-2xl sm:text-3xl font-extrabold text-slate-950">
-                How I Think & What I Love Doing
-              </h2>
-            </div>
-
-            <p className="font-sans text-sm sm:text-base text-slate-800 leading-relaxed">
-              Yes, I love problem solving. But for me, the most exciting part is <strong>drawing the architecture and tracing the data flow</strong>. I explore different architectures to find the best one—testing how requests enter, where state lives, how the database handles it, and how things recover when something breaks.
-            </p>
-            
-            <p className="font-sans text-sm sm:text-base text-slate-800 leading-relaxed">
-              Does it get messy? Absolutely. Half the time my first sketch looks like a plate of spaghetti and I have to cross it out and start over. But that trial-and-error process is where the real learning happens. Once the architecture is solid and simple, writing the actual code feels smooth and rewarding.
-            </p>
-
-            {/* Hand-drawn flow card */}
-            <div className="p-4 bg-[#fefce8] border-2 border-dashed border-amber-400 rounded-lg font-mono text-xs text-amber-950 space-y-1.5">
-              <div className="font-bold uppercase tracking-wider text-amber-900">
-                [ My Natural Workflow ]
-              </div>
-              <p className="font-sans text-xs sm:text-sm text-slate-800">
-                1. Notice a real pain point (like college buses running blind) → 2. Grab a notebook and sketch out how data should flow → 3. Realize the first design has flaws, tweak and re-sketch → 4. Build the backend core (Python, PostgreSQL, WebSockets) → 5. Craft the frontend client → 6. Dockerize and get it working in the real world.
-              </p>
-            </div>
-          </div>
-
-          {/* ======================================================== */}
-          {/* WHAT I'VE BUILT & LEARNT (The Journey So Far) */}
-          {/* ======================================================== */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Backend & Systems */}
-            <div className="bg-white/90 p-6 rounded-xl border-3 border-slate-950 shadow-[4px_4px_0px_#0f172a] space-y-2.5">
-              <div className="flex items-center gap-2 border-b-2 border-slate-200 pb-2">
-                <TerminalIcon className="w-5 h-5 text-blue-700" />
-                <h3 className="font-hand text-2xl font-bold text-slate-950">
-                  Backend & Real-Time Stuff
-                </h3>
-              </div>
-              <p className="font-sans text-xs sm:text-sm text-slate-800 leading-relaxed">
-                Most of my engineering hours go into the backend. With <strong>BusBuddy</strong>, I built the entire transit tracking system for our college because students were constantly struggling with bus timings.
-              </p>
-              <ul className="space-y-1.5 font-sans text-xs sm:text-sm text-slate-800">
-                <li className="flex items-start gap-1.5">
-                  <span className="font-bold text-blue-700 font-mono">▸</span>
-                  <span><strong>WebSockets:</strong> Pushing live bus coordinates to student map screens with zero noticeable delay.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="font-bold text-blue-700 font-mono">▸</span>
-                  <span><strong>PostgreSQL:</strong> Designing normalized tables for routes, stops, schedules, and driver logs.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="font-bold text-blue-700 font-mono">▸</span>
-                  <span><strong>DevOps:</strong> Wrapping everything with Docker Compose so spinning up the whole stack takes one command.</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Dealing with LLMs & Environments */}
-            <div className="bg-white/90 p-6 rounded-xl border-3 border-slate-950 shadow-[4px_4px_0px_#0f172a] space-y-2.5">
-              <div className="flex items-center gap-2 border-b-2 border-slate-200 pb-2">
-                <CpuIcon className="w-5 h-5 text-emerald-700" />
-                <h3 className="font-hand text-2xl font-bold text-slate-950">
-                  LLMs & Offline Intranets
-                </h3>
-              </div>
-              <p className="font-sans text-xs sm:text-sm text-slate-800 leading-relaxed">
-                I've also dealt heavily with LLMs in real-world constrained environments. In our Smart India Hackathon project (<strong>Omnitrix</strong>):
-              </p>
-              <ul className="space-y-1.5 font-sans text-xs sm:text-sm text-slate-800">
-                <li className="flex items-start gap-1.5">
-                  <span className="font-bold text-emerald-700 font-mono">▸</span>
-                  <span><strong>Sovereign AI:</strong> Companies can't leak internal data to public cloud APIs, so we hosted multiple local Ollama models inside an air-gapped private intranet.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="font-bold text-emerald-700 font-mono">▸</span>
-                  <span><strong>Intelligent Dispatching:</strong> An orchestrator model figures out whether to send a prompt to a coding model, a summarizer, or a spreadsheet analyzer.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="font-bold text-emerald-700 font-mono">▸</span>
-                  <span><strong>Hybrid Workflow:</strong> Using Google Gemini for cloud research and local Ollama for private offline experiments in my personal dashboard (Noicee).</span>
-                </li>
-              </ul>
-            </div>
-
-          </div>
-
-          {/* ======================================================== */}
-          {/* HOBBIES & OFF-SCREEN LIFE */}
-          {/* ======================================================== */}
-          <div className="bg-white/90 p-6 rounded-xl border-3 border-slate-950 shadow-[4px_4px_0px_#0f172a] space-y-3">
-            <div className="flex items-center gap-2 border-b-2 border-slate-200 pb-2">
-              <SparkleStarIcon className="w-5 h-5 text-amber-500" />
-              <h2 className="font-hand text-2xl sm:text-3xl font-extrabold text-slate-950">
-                When I'm Not Coding (Hobbies & Chill)
-              </h2>
-            </div>
-
-            <p className="font-sans text-sm text-slate-700">
-              When I step away from terminal windows and server logs, here's what keeps me happy and inspired:
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
-              
-              {/* Poetry */}
-              <div className="p-3.5 bg-amber-50/70 border-2 border-amber-300 rounded-lg space-y-1">
-                <div className="font-hand text-lg font-bold text-amber-950 flex items-center gap-1.5">
-                  <span>Writing Poetries</span>
-                </div>
-                <p className="font-sans text-xs text-amber-900 leading-relaxed">
-                  I love writing poetries whenever thoughts pile up or inspiration strikes. It's my favorite way to express feelings beyond logic.
-                </p>
-              </div>
-
-              {/* Quick Doodles */}
-              <div className="p-3.5 bg-blue-50/70 border-2 border-blue-300 rounded-lg space-y-1">
-                <div className="font-hand text-lg font-bold text-blue-950 flex items-center gap-1.5">
-                  <span>Quick Doodle Drawing</span>
-                </div>
-                <p className="font-sans text-xs text-blue-900 leading-relaxed">
-                  Grabbing a pen and sketching silly characters, expressive doodles, and notebook cartoons (just like the doodles across this portfolio!).
-                </p>
-              </div>
-
-              {/* Peaceful Games */}
-              <div className="p-3.5 bg-emerald-50/70 border-2 border-emerald-300 rounded-lg space-y-1">
-                <div className="font-hand text-lg font-bold text-emerald-950 flex items-center gap-1.5">
-                  <span>Peaceful Gaming</span>
-                </div>
-                <p className="font-sans text-xs text-emerald-900 leading-relaxed">
-                  Cozy games where you can just relax and enjoy great game design: <em>Animal Crossing: New Horizons</em>, <em>Pokémon: Let's Go, Pikachu!</em>, and <em>Minecraft</em>.
-                </p>
-              </div>
-
-              {/* Mystery Novels */}
-              <div className="p-3.5 bg-purple-50/70 border-2 border-purple-300 rounded-lg space-y-1">
-                <div className="font-hand text-lg font-bold text-purple-950 flex items-center gap-1.5">
-                  <span>Mystery Thrillers</span>
-                </div>
-                <p className="font-sans text-xs text-purple-900 leading-relaxed">
-                  Very rarely, when I actually have plenty of quiet time, I love diving into a gripping mystery or detective thriller novel.
-                </p>
-              </div>
-
-            </div>
-          </div>
-
-          {/* ======================================================== */}
-          {/* THE BIG DREAM: Game Dev & Design */}
-          {/* ======================================================== */}
-          <div className="bg-[#f0fdf4] p-5 rounded-xl border-3 border-emerald-950 shadow-[3px_3px_0px_#0f172a] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1 text-center sm:text-left">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-200/60 px-2 py-0.5 rounded">
-                The Long-Term Dream
+              <span className="mt-2 font-hand text-sm text-[#6d645a]">
+                self-sketch, Udaipur
               </span>
-              <h4 className="font-hand text-2xl font-extrabold text-emerald-950">
-                Becoming a Game Developer & Designer
-              </h4>
-              <p className="font-sans text-xs sm:text-sm text-emerald-900 leading-relaxed">
-                Everything I'm learning right now—from state management to multiplayer WebSockets and interactive UI—is part of my journey toward creating games that bring people peaceful, memorable experiences.
+            </div>
+
+            <div className="flex-1 text-center sm:text-left space-y-4">
+              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8c5723]">
+                Mayank Teli · @nyren-10 · Techno NJR, Udaipur
+              </div>
+              <h1 className="font-serif text-4xl sm:text-5xl font-semibold tracking-[-0.025em] text-[#1c1916] leading-[1.06]">
+                Hey, I&rsquo;m Mayank.
+              </h1>
+              <p className="font-sans text-[15.5px] sm:text-base text-[#2f2a25] leading-[1.72] max-w-2xl">
+                I&rsquo;m a B.Tech computer science student from Udaipur, Rajasthan. My long-term dream is to become a <strong className="font-semibold text-[#1c1916]">game developer and game designer</strong>, though right now I spend most of my time exploring web applications, Python backends, databases, and figuring out how systems actually stay standing.
+              </p>
+              <p className="font-sans text-[15px] text-[#49423b] leading-[1.72] max-w-2xl">
+                I rarely jump straight into writing code. I&rsquo;d much rather open a paper notebook, sketch out where the data flows, notice the messy parts, cross half of it out, and redraw it until the design stops fighting me.
               </p>
             </div>
-            
+          </section>
+
+          {/* 2. Languages + How I work (two-column editorial layout, no heavy boxed cards) */}
+          <section className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#221f1c]/15">
+            <div className="md:col-span-5 space-y-4">
+              <h2 className="font-serif text-2xl font-semibold text-[#1c1916] tracking-[-0.015em]">
+                Languages I know
+              </h2>
+              <p className="font-sans text-sm text-[#4f4840] leading-relaxed">
+                Still learning these properly every week—building small things to see what actually breaks.
+              </p>
+              <ul className="space-y-1.5 font-mono text-[13px] text-[#221f1c] pt-1">
+                {languages.map((lang, idx) => (
+                  <li
+                    key={lang}
+                    className="flex items-baseline justify-between py-1.5 border-b border-dashed border-[#221f1c]/18"
+                  >
+                    <span>{lang}</span>
+                    <span className="text-[10.5px] text-[#847a6e]">
+                      0{idx + 1}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="font-hand text-[15px] text-[#8c5723] pt-1">
+                &hellip;and still learning them!
+              </p>
+            </div>
+
+            <div className="md:col-span-7 space-y-4 md:pl-4 md:border-l border-[#221f1c]/12">
+              <h2 className="font-serif text-2xl font-semibold text-[#1c1916] tracking-[-0.015em]">
+                How I usually build
+              </h2>
+              <p className="font-sans text-[14.5px] text-[#3a342e] leading-[1.72]">
+                Half the time my first diagram looks like a plate of spaghetti. That trial-and-error phase is honestly where I learn the most—seeing where requests enter, where state lives, what PostgreSQL should store, and what happens if something disconnects mid-way.
+              </p>
+
+              <ol className="space-y-2.5 pt-2 font-sans text-[14px] text-[#332e29]">
+                {[
+                  "Spot an everyday annoyance (like college buses arriving blind).",
+                  "Grab a notebook and sketch out how data ought to move.",
+                  "Find the holes in draft one, scribble over it, and simplify.",
+                  "Build the core Python backend, database tables, or live sockets.",
+                  "Put a clean interface in front of it and ship something people can actually click.",
+                ].map((step, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <span className="font-mono text-[11px] text-[#8c5723] pt-1 shrink-0 w-5">
+                      {i + 1}.
+                    </span>
+                    <span className="leading-[1.6]">{step}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="pt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11.5px] text-[#5c554d]">
+                <span>Also tinkering with:</span>
+                <span className="text-[#221f1c]">React 19</span>
+                <span className="text-[#221f1c]">Flask</span>
+                <span className="text-[#221f1c]">WebSockets</span>
+                <span className="text-[#221f1c]">Docker basics</span>
+                <span className="text-[#221f1c]">Gemini &amp; Ollama</span>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. What I've been building lately */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-10 border-b border-[#221f1c]/15">
+            <div className="space-y-2.5">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#2d4b6b]">
+                Real-time systems &amp; maps
+              </span>
+              <h3 className="font-serif text-[22px] font-semibold text-[#1c1916]">
+                Backends &amp; spatial tinkering
+              </h3>
+              <p className="font-sans text-[14px] text-[#3a342e] leading-[1.68]">
+                With <strong className="font-medium text-[#1c1916]">BusBuddy</strong>, I built a live bus tracking setup for students tired of guessing arrival times—streaming GPS pings over WebSockets and storing schedules in PostgreSQL. More recently, <strong className="font-medium text-[#1c1916]">FloodSafe</strong> got me digging into OpenStreetMap road graphs, NetworkX routing, and Uber H3 hexagonal cells.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#245e5b]">
+                Constrained AI
+              </span>
+              <h3 className="font-serif text-[22px] font-semibold text-[#1c1916]">
+                LLMs &amp; offline intranets
+              </h3>
+              <p className="font-sans text-[14px] text-[#3a342e] leading-[1.68]">
+                For Smart India Hackathon, our team built <strong className="font-medium text-[#1c1916]">Omnitrix</strong>—an offline multi-model workbench using Ollama so organizations with confidential files don&rsquo;t have to ping cloud APIs. On the personal side, <strong className="font-medium text-[#1c1916]">Noicee</strong> pairs Gemini for cloud lookups with local Ollama models.
+              </p>
+            </div>
+          </section>
+
+          {/* 4. Off-screen life */}
+          <section className="space-y-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-serif text-2xl font-semibold text-[#1c1916] tracking-[-0.015em]">
+                When I&rsquo;m away from the keyboard
+              </h2>
+              <span className="font-hand text-base text-[#6d645a]">
+                the quieter side
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {hobbies.map((item) => (
+                <div key={item.title} className="space-y-1.5 pt-3 border-t border-[#221f1c]/20">
+                  <h3 className="font-hand text-[19px] font-bold text-[#1c1916] leading-tight">
+                    {item.title}
+                  </h3>
+                  <p className="font-sans text-[13px] text-[#4e4740] leading-[1.6]">
+                    {item.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 5. Single bottom band with the ONE "Explore My Desk" button */}
+          <section className="pt-8 border-t border-[#221f1c]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="space-y-1 max-w-xl">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#245e5b]">
+                The long-term goal
+              </span>
+              <h3 className="font-serif text-2xl font-semibold text-[#1c1916]">
+                Making calm, memorable games.
+              </h3>
+              <p className="font-sans text-[13.5px] text-[#4e4740] leading-relaxed">
+                Everything I&rsquo;m picking up right now—state, sockets, layout, flow diagrams—is practice toward building interactive worlds that feel warm and alive.
+              </p>
+            </div>
+
             <button
               onClick={onGoToProjects}
-              className="shrink-0 px-5 py-2.5 bg-slate-950 text-white hover:bg-slate-800 font-mono text-xs font-bold rounded-lg shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+              className="shrink-0 self-start sm:self-center inline-flex items-center gap-2 px-5 py-2.5 bg-[#221f1c] hover:bg-[#36312b] text-[#f6f0e4] font-sans text-sm font-medium rounded-[2px] shadow-paper transition-colors cursor-pointer"
             >
               <span>Explore My Desk</span>
-              <ArrowRightIcon className="w-4 h-4 text-yellow-300" />
+              <ArrowRightIcon className="w-4 h-4" />
             </button>
-          </div>
-
-        </div>
-      </motion.div>
+          </section>
+        </motion.article>
+      </main>
     </div>
   );
 }

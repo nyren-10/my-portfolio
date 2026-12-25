@@ -1,137 +1,79 @@
 import React from "react";
+import TapeStrip from "../ui/TapeStrip";
 
-export default function OmnitrixItem() {
+/**
+ * Tactile matte-slate hardware specimen card for Omnitrix (SIH offline AI project).
+ * Replaces neon clipart with industrial-design restraint.
+ */
+export default function OmnitrixItem({ imageSrc }) {
   return (
-    <div className="relative w-64 h-64 select-none group pointer-events-auto">
-      <svg
-        viewBox="0 0 240 240"
-        className="w-full h-full drop-shadow-desk group-hover:drop-shadow-lifted transition-all duration-200"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          {/* Glowing Green Omnitrix Core Gradient */}
-          <radialGradient id="omnitrixGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#4ade80" />
-            <stop offset="50%" stopColor="#22c55e" />
-            <stop offset="85%" stopColor="#15803d" />
-            <stop offset="100%" stopColor="#052e16" />
-          </radialGradient>
-          {/* Metallic Bezel Gradient */}
-          <linearGradient id="bezelMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#94a3b8" />
-            <stop offset="35%" stopColor="#475569" />
-            <stop offset="70%" stopColor="#64748b" />
-            <stop offset="100%" stopColor="#1e293b" />
-          </linearGradient>
-          {/* Shadow Filter */}
-          <filter id="omniShadow" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="2" dy="5" stdDeviation="4" floodColor="#000" floodOpacity="0.4" />
-          </filter>
-        </defs>
-
-        {/* Cyber Gauntlet / Wrist Strap Base (Black/Dark Slate) */}
-        <path
-          d="M 50 10 L 190 10 L 210 230 L 30 230 Z"
-          fill="#0f172a"
-          stroke="#1e293b"
-          strokeWidth="3"
-          filter="url(#omniShadow)"
-        />
-
-        {/* Strap Tread Lines */}
-        {[30, 45, 195, 210].map((y, i) => (
-          <line key={i} x1="42" y1={y} x2="198" y2={y} stroke="#334155" strokeWidth="2.5" />
-        ))}
-
-        {/* Outer Circular Housing Ring */}
-        <circle cx="120" cy="120" r="88" fill="#1e293b" stroke="#334155" strokeWidth="4" />
-
-        {/* Outer Metallic Bezel Ring */}
-        <circle cx="120" cy="120" r="76" fill="url(#bezelMetal)" stroke="#0f172a" strokeWidth="3" />
-
-        {/* Bezel Rotation Grip Notches */}
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, i) => (
-          <g key={i} transform={`rotate(${deg} 120 120)`}>
-            <rect x="117" y="44" width="6" height="12" rx="2" fill="#0f172a" />
-          </g>
-        ))}
-
-        {/* Four Side Activation Diodes (Neon Green) */}
-        <circle cx="120" cy="36" r="4" fill="#4ade80" className="animate-ping" />
-        <circle cx="204" cy="120" r="4" fill="#4ade80" />
-        <circle cx="120" cy="204" r="4" fill="#4ade80" />
-        <circle cx="36" cy="120" r="4" fill="#4ade80" />
-
-        {/* Inner Dial Face (Dark Gunmetal) */}
-        <circle cx="120" cy="120" r="62" fill="#022c22" stroke="#16a34a" strokeWidth="2.5" />
-
-        {/* Glowing Energy Core Center */}
-        <circle cx="120" cy="120" r="54" fill="url(#omnitrixGlow)" />
-
-        {/* Iconic Omnitrix Black Hourglass Triangles */}
-        {/* Top Triangle */}
-        <polygon
-          points="120,118 78,74 162,74"
-          fill="#0a0a0a"
-          stroke="#15803d"
-          strokeWidth="2"
-        />
-        {/* Bottom Triangle */}
-        <polygon
-          points="120,122 78,166 162,166"
-          fill="#0a0a0a"
-          stroke="#15803d"
-          strokeWidth="2"
-        />
-
-        {/* Core Glowing Diamond Highlight */}
-        <polygon
-          points="120,112 128,120 120,128 112,120"
-          fill="#86efac"
-          filter="drop-shadow(0 0 6px #4ade80)"
-        />
-
-        {/* Futuristic Status Tag / Floating Pill */}
-        <g transform="translate(45, 184)">
-          <rect
-            x="0"
-            y="0"
-            width="150"
-            height="22"
-            rx="5"
-            fill="#052e16"
-            stroke="#22c55e"
-            strokeWidth="1.5"
+    <div className="relative w-[224px] select-none group">
+      <div className="relative rounded-[8px] bg-gradient-to-br from-[#232629] via-[#1c1f21] to-[#151719] border border-[#0f1012] p-3 shadow-obj-rest group-hover:shadow-obj-lift transition-shadow duration-200">
+        {/* Corner brass fasteners */}
+        {[
+          "top-2 left-2",
+          "top-2 right-2",
+          "bottom-2 left-2",
+          "bottom-2 right-2",
+        ].map((pos, i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            className={`absolute ${pos} w-[5px] h-[5px] rounded-full bg-[#9e8049] border border-[#47381c]`}
           />
-          <text
-            x="14"
-            y="15"
-            fontFamily="'Space Mono', monospace"
-            fontSize="8"
-            fontWeight="bold"
-            fill="#4ade80"
-            letterSpacing="0.5"
-          >
-            [ SIH // OMNITRIX AI ]
-          </text>
-        </g>
+        ))}
 
-        {/* Handwritten Label taped to strap */}
-        <g transform="translate(30, 20) rotate(-4)">
-          <rect x="0" y="0" width="118" height="18" rx="2" fill="#fef08a" opacity="0.9" />
-          <text
-            x="6"
-            y="13"
-            fontFamily="'Caveat', cursive"
-            fontSize="13"
-            fontWeight="bold"
-            fill="#1e293b"
-          >
-            Sovereign AI Workbench
-          </text>
-        </g>
-      </svg>
+        {/* Small taped label along top edge */}
+        <div className="relative -mt-5 mb-2 flex justify-center">
+          <div className="relative px-2.5 py-0.5 bg-[#f2e8cf] border border-[#221f1c]/25 -rotate-[2deg] shadow-sm">
+            <span className="font-hand text-[12px] font-bold text-[#2b2620] leading-none">
+              SIH team build
+            </span>
+          </div>
+        </div>
+
+        {/* Dial artwork window */}
+        <div className="relative aspect-square w-full rounded-[4px] overflow-hidden bg-[#f2ece0] border border-[#3d4640]">
+          {imageSrc ? (
+            <img
+              src={imageSrc}
+              alt="Matte slate industrial dial illustration representing Omnitrix"
+              className="w-full h-full object-cover"
+              draggable="false"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              {/* Restrained fallback dial if image is not bundled */}
+              <svg viewBox="0 0 120 120" className="w-[74%] h-[74%]" fill="none">
+                <circle cx="60" cy="60" r="52" stroke="#5d645f" strokeWidth="5" fill="#1b261f" />
+                <circle cx="60" cy="60" r="41" fill="#3a6e4c" stroke="#223b2c" strokeWidth="2" />
+                <polygon points="60,58 31,26 89,26" fill="#141816" />
+                <polygon points="60,62 31,94 89,94" fill="#141816" />
+                <circle cx="60" cy="60" r="4" fill="#89bd97" />
+              </svg>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom etched plate */}
+        <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
+          <div>
+            <h3 className="font-serif text-[17px] font-semibold text-[#ede6d8] leading-none">
+              Omnitrix
+            </h3>
+            <p className="font-mono text-[9px] text-[#9aa89e] mt-1">
+              offline intranet · Ollama
+            </p>
+          </div>
+          <span className="font-mono text-[9.5px] text-[#7c8a80]">02</span>
+        </div>
+
+        <TapeStrip
+          className="hidden"
+          width="w-10"
+          height="h-3"
+        />
+      </div>
     </div>
   );
 }

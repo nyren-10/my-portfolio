@@ -1,54 +1,15 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import rough from "roughjs/bin/rough";
-import {
-  ClipboardIcon,
-  GearIcon,
-  TargetIcon,
-  RulerIcon,
-  CloseIcon,
-  ExternalLinkIcon,
-} from "./ui/Icons";
+import { motion } from "framer-motion";
+import paperCream from "../assets/paper-cream.jpg";
+import TapeStrip from "./ui/TapeStrip";
+import { CloseIcon, ExternalLinkIcon } from "./ui/Icons";
 
-export default function Modal({ project, onClose }) {
-  const canvasRef = useRef(null);
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    // Redraw rough sketch border when modal mounts or resizes
-    const drawRoughBorder = () => {
-      const canvas = canvasRef.current;
-      const container = containerRef.current;
-      if (!canvas || !container) return;
-
-      const rect = container.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-
-      const rc = rough.canvas(canvas);
-      rc.rectangle(4, 4, rect.width - 8, rect.height - 8, {
-        roughness: 2.2,
-        bowing: 1.5,
-        stroke: "#1e293b",
-        strokeWidth: 2.5,
-      });
-
-      // Second sketchy outline for authentic hand-drawn drafting look
-      rc.rectangle(6, 6, rect.width - 12, rect.height - 12, {
-        roughness: 1.8,
-        bowing: 1.2,
-        stroke: "#64748b",
-        strokeWidth: 1.2,
-      });
-    };
-
-    drawRoughBorder();
-    window.addEventListener("resize", drawRoughBorder);
-    return () => window.removeEventListener("resize", drawRoughBorder);
-  }, [project]);
-
-  // Handle ESC key to close
+/**
+ * Printed monograph project dossier sheet.
+ * Clean archival cream paper, editorial serif heading, restrained hairline rules, zero blur lag.
+ */
+export default function Modal({ project, onClose, previewImage }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
@@ -60,174 +21,202 @@ export default function Modal({ project, onClose }) {
   if (!project) return null;
 
   const modalContent = (
-    <AnimatePresence>
-      <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md overflow-y-auto"
-        onClick={onClose}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-[#140e0a]/72 overflow-y-auto"
+      onClick={onClose}
+    >
+      <motion.article
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dossier-title"
+        initial={{ opacity: 0, y: 18, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 14, scale: 0.985 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        style={{ backgroundImage: `url(${paperCream})` }}
+        className="relative w-full max-w-2xl surface-paper shadow-book border border-[#221f1c]/20 rounded-[2px] text-[#221f1c] my-auto max-h-[90vh] flex flex-col"
       >
-        <motion.div
-          ref={containerRef}
-          initial={{ opacity: 0, scale: 0.92, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.92, y: 15 }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-2xl bg-graph-paper rounded-sm shadow-gdd p-6 sm:p-8 text-[#181b22] my-auto custom-scrollbar overflow-hidden z-20"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Rough.js Canvas Sketch Border */}
-          <canvas
-            ref={canvasRef}
-            className="absolute inset-0 pointer-events-none z-10 w-full h-full"
-          />
+        {/* Masking tape holding the top edge */}
+        <TapeStrip
+          className="absolute -top-3 left-1/2 -translate-x-1/2 z-20"
+          width="w-28"
+          height="h-6"
+          rotation={-1.2}
+        />
 
-          {/* Masking Tape on Top-Center */}
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-7 bg-[#fef08a]/80 border-t border-b border-amber-300 transform -rotate-1 shadow-sm z-20 pointer-events-none" />
-
-          {/* Binder Punch Holes on Left Margin */}
-          <div className="absolute left-2 top-8 bottom-8 flex flex-col justify-around pointer-events-none z-20 opacity-30">
-            <div className="w-3.5 h-3.5 rounded-full bg-slate-900 border border-slate-700 shadow-inner" />
-            <div className="w-3.5 h-3.5 rounded-full bg-slate-900 border border-slate-700 shadow-inner" />
-            <div className="w-3.5 h-3.5 rounded-full bg-slate-900 border border-slate-700 shadow-inner" />
-          </div>
-
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 z-30 px-3 py-1 bg-white/90 border-2 border-slate-900 rounded font-mono text-xs font-bold text-slate-900 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-700 transition-colors shadow-sm cursor-pointer flex items-center gap-1"
-            title="Close GDD (Esc)"
-          >
-            <CloseIcon className="w-3 h-3" />
-            <span>ESC</span>
-          </button>
-
-          {/* Header Area */}
-          <div className="relative pl-4 pr-12 pb-3 mb-4 border-b-2 border-dashed border-slate-300/90">
-            <div className="flex flex-wrap items-center gap-2 mb-1.5 font-mono text-xs">
-              <span className="font-bold text-slate-600 bg-slate-200/80 px-2 py-0.5 rounded">
-                {project.docNumber || "GDD // ARCHIVE"}
-              </span>
-              <span className={`border px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px] ${project.stampColor || "text-emerald-800 border-emerald-800"}`}>
-                {project.stamp || "CONFIDENTIAL"}
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold font-hand tracking-tight text-slate-900 flex items-center gap-2">
-              <span>{project.title}</span>
-            </h2>
-
-            <p className="text-sm font-mono text-slate-600 mt-0.5">
-              {project.subtitle}
-            </p>
-          </div>
-
-          {/* Content Body */}
-          <div className="pl-4 space-y-5 text-sm">
-            {/* Overview Section */}
-            <div>
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1.5">
-                <ClipboardIcon className="w-3.5 h-3.5 text-slate-700" />
-                <span>What This Project Is About</span>
-              </h3>
-              <p className="text-slate-800 leading-relaxed font-sans text-[13.5px] bg-white/70 p-3 rounded border border-slate-200/80">
-                {project.description}
+        {/* Subtle inner margin rule */}
+        <div className="overflow-y-auto studio-scroll p-6 sm:p-9">
+          {/* Top metadata row */}
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#221f1c]/15">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[#6d645a]">
+                <span className="uppercase tracking-[0.12em]">
+                  No. {project.catalogNo || "01"}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{project.kind}</span>
+                {project.year && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{project.year}</span>
+                  </>
+                )}
+              </div>
+              <h2
+                id="dossier-title"
+                className="font-serif text-3xl sm:text-[34px] font-semibold tracking-[-0.02em] text-[#1c1916] leading-[1.08]"
+              >
+                {project.title}
+              </h2>
+              <p className="font-sans text-sm text-[#5c554d] leading-snug">
+                {project.subtitle}
               </p>
             </div>
 
-            {/* Tech Stack Pills */}
-            <div>
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
-                <GearIcon className="w-3.5 h-3.5 text-slate-700" />
-                <span>Tech Stack & Tools Used</span>
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {project.tech?.map((t, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-flex items-center px-2.5 py-1 rounded-sm bg-white border border-slate-800 font-mono text-xs font-bold text-slate-900 shadow-[1px_2px_0px_#1e293b]"
-                  >
-                    #{t}
-                  </span>
-                ))}
+            <button
+              onClick={onClose}
+              className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono text-[#4a443d] hover:text-[#1c1916] hover:bg-[#221f1c]/5 border border-[#221f1c]/20 rounded-[2px] transition-colors cursor-pointer"
+              aria-label="Close project notes"
+            >
+              <CloseIcon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Esc</span>
+            </button>
+          </div>
+
+          {/* Optional editorial artwork banner */}
+          {previewImage && (
+            <div className="mt-5 mb-6 bg-[#fcfaf4] p-2 pb-2.5 border border-[#221f1c]/12 shadow-paper">
+              <div
+                className={`w-full overflow-hidden flex items-center justify-center ${
+                  project.id === "omnitrix"
+                    ? "aspect-[16/9] bg-[#f2ece0]"
+                    : "aspect-[16/9] bg-[#1e1b18]"
+                }`}
+              >
+                <img
+                  src={previewImage}
+                  alt={project.title}
+                  className={
+                    project.id === "omnitrix"
+                      ? "h-full w-auto object-contain"
+                      : "w-full h-full object-cover"
+                  }
+                />
               </div>
             </div>
+          )}
 
-            {/* Key Features / Highlights */}
-            {project.features && (
-              <div>
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 mb-1.5 flex items-center gap-1.5">
-                  <TargetIcon className="w-3.5 h-3.5 text-slate-700" />
-                  <span>What I Built & Key Highlights</span>
+          {/* Narrative copy */}
+          <div className="mt-5 space-y-6">
+            <p className="font-sans text-[15px] leading-[1.68] text-[#2d2925]">
+              {project.description}
+            </p>
+
+            {/* Highlights list */}
+            {project.features?.length > 0 && (
+              <section className="space-y-2.5">
+                <h3 className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#8c5723]">
+                  What went into it
                 </h3>
-                <ul className="space-y-1.5 font-sans text-xs bg-white/60 p-3 rounded border border-slate-200/80">
+                <ul className="space-y-2 border-l-2 pl-4" style={{ borderColor: project.accentColor || "#8c5723" }}>
                   {project.features.map((feat, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-slate-800">
-                      <span className="text-amber-600 font-bold font-mono">▸</span>
-                      <span>{feat}</span>
+                    <li key={idx} className="font-sans text-[13.5px] leading-[1.55] text-[#3a342e]">
+                      {feat}
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
 
-            {/* Architecture Notes */}
+            {/* Architecture note */}
             {project.architecture && (
-              <div className="p-3 bg-amber-50/70 border border-amber-300/80 rounded">
-                <div className="text-[11px] font-mono font-bold text-amber-900 mb-1 flex items-center gap-1.5">
-                  <RulerIcon className="w-3.5 h-3.5 text-amber-800" />
-                  <span>HOW IT'S PUT TOGETHER (ARCHITECTURE)</span>
-                </div>
-                <p className="text-xs text-amber-950/90 font-mono leading-relaxed">
+              <section className="bg-[#ece4d2]/75 border border-[#221f1c]/12 p-4 space-y-1.5">
+                <h3 className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#5c554d]">
+                  How it fits together
+                </h3>
+                <p className="font-mono text-[12px] leading-[1.65] text-[#2f2a25]">
                   {project.architecture}
                 </p>
-              </div>
+              </section>
             )}
 
-            {/* Action Bar / Links */}
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
-              <div className="flex flex-wrap items-center gap-2.5">
-                {project.links?.github && (
-                  <a
-                    href={project.links.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 text-white font-mono text-xs font-bold rounded shadow hover:bg-slate-800 active:scale-95 transition-all"
-                  >
-                    <span>{project.links.githubLabel || "View Repository"}</span>
-                    <ExternalLinkIcon className="w-3.5 h-3.5" />
-                  </a>
-                )}
-                {project.links?.demo && (
-                  <a
-                    href={project.links.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white text-slate-900 border-2 border-slate-900 font-mono text-xs font-bold rounded shadow hover:bg-slate-100 active:scale-95 transition-all"
-                  >
-                    <span>{project.links.demoLabel || "Interactive Link"}</span>
-                    <ExternalLinkIcon className="w-3.5 h-3.5" />
-                  </a>
-                )}
-                {project.links?.driver && (
-                  <a
-                    href={project.links.driver}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-50 text-slate-900 border-2 border-slate-900 font-mono text-xs font-bold rounded shadow hover:bg-amber-100 active:scale-95 transition-all"
-                  >
-                    <span>{project.links.driverLabel || "Driver App Repo"}</span>
-                    <ExternalLinkIcon className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
-
-              <span className="text-[11px] font-mono text-slate-400">
-                [ Close Document ]
-              </span>
-            </div>
+            {/* Stack list (quiet inline typographic list, no rainbow pill spam) */}
+            {project.tech?.length > 0 && (
+              <section className="space-y-2">
+                <h3 className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#5c554d]">
+                  Tools &amp; pieces
+                </h3>
+                <div className="flex flex-wrap gap-x-2 gap-y-1.5">
+                  {project.tech.map((t, idx) => (
+                    <span
+                      key={idx}
+                      className="font-mono text-[11.5px] text-[#38322c] bg-[#fffdf8]/85 border border-[#221f1c]/18 px-2.5 py-0.5 rounded-[2px]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+
+          {/* Action footer */}
+          <div className="mt-7 pt-4 border-t border-[#221f1c]/15 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {project.links?.demo && (
+                <a
+                  href={project.links.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#221f1c] text-[#f6f0e4] hover:bg-[#38322c] font-sans text-xs font-medium rounded-[2px] transition-colors"
+                >
+                  <span>{project.links.demoLabel || "Open live link"}</span>
+                  <ExternalLinkIcon className="w-3.5 h-3.5" />
+                </a>
+              )}
+              {project.links?.github && (
+                <a
+                  href={project.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 font-sans text-xs font-medium rounded-[2px] transition-colors ${
+                    project.links?.demo
+                      ? "bg-[#fffdf8] text-[#221f1c] border border-[#221f1c]/28 hover:bg-[#ede5d5]"
+                      : "bg-[#221f1c] text-[#f6f0e4] hover:bg-[#38322c]"
+                  }`}
+                >
+                  <span>{project.links.githubLabel || "View source"}</span>
+                  <ExternalLinkIcon className="w-3.5 h-3.5" />
+                </a>
+              )}
+              {project.links?.driver && (
+                <a
+                  href={project.links.driver}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-transparent text-[#245e5b] border border-[#245e5b]/35 hover:bg-[#245e5b]/8 font-sans text-xs font-medium rounded-[2px] transition-colors"
+                >
+                  <span>{project.links.driverLabel || "Related link"}</span>
+                  <ExternalLinkIcon className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+
+            <button
+              onClick={onClose}
+              className="font-hand text-base text-[#5c554d] hover:text-[#1c1916] cursor-pointer underline underline-offset-4 decoration-[#221f1c]/25"
+            >
+              close sheet
+            </button>
+          </div>
+        </div>
+      </motion.article>
+    </motion.div>
   );
 
   return createPortal(modalContent, document.body);

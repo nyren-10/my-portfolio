@@ -1,30 +1,81 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { projects } from "./data/projects";
+
+// Surface textures (bundled via Vite)
+import woodDesk from "./assets/wood-desk.jpg";
+import cuttingMat from "./assets/cutting-mat.jpg";
+
+// Generated bespoke illustrations
+import artBusbuddy from "./assets/art-busbuddy.jpg";
+import artHanoi from "./assets/art-hanoi.jpg";
+import artFloodsafeMap from "./assets/art-floodsafe-map.jpg";
+import artNoicee from "./assets/art-noicee.jpg";
+import artFloodsafePortal from "./assets/art-floodsafe-portal.jpg";
+import artOmnitrix from "./assets/art-omnitrix.jpg";
+import expCodefiesta from "./assets/exp-codefiesta.jpg";
+import avatarPortrait from "./assets/avatar-portrait.jpg";
+import heroCharacter from "./assets/hero-character.png";
+
+// Views & modals
 import BookCoverLanding from "./components/book/BookCoverLanding";
 import AboutMeSection from "./components/book/AboutMeSection";
 import ExperienceSection from "./components/book/ExperienceSection";
-import OmnitrixItem from "./components/desk-items/OmnitrixItem";
+import Modal from "./components/Modal";
+import GitHubDevHub from "./components/github/GitHubDevHub";
+
+// Tactile physical desk artifacts
 import NotebookItem from "./components/desk-items/NotebookItem";
+import OmnitrixItem from "./components/desk-items/OmnitrixItem";
 import FloppyDiskItem from "./components/desk-items/FloppyDiskItem";
 import PolaroidItem from "./components/desk-items/PolaroidItem";
 import CassetteItem from "./components/desk-items/CassetteItem";
 import CoffeeMugItem from "./components/desk-items/CoffeeMugItem";
-import MapSimulationItem from "./components/desk-items/MapSimulationItem";
 import FloodSafeOverviewItem from "./components/desk-items/FloodSafeOverviewItem";
-import GitHubDevHub from "./components/github/GitHubDevHub";
+import MapSimulationItem from "./components/desk-items/MapSimulationItem";
 import {
   CoffeeStain,
   DraggablePencil,
-  DraggableSticker,
-  InstructionsNote,
+  DeskHintNote,
 } from "./components/desk-items/Decorations";
-import Modal from "./components/Modal";
-import { BookOpenIcon, ExternalLinkIcon, UserIcon, BriefcaseIcon, GitHubIcon } from "./components/ui/Icons";
+import {
+  BookOpenIcon,
+  UserIcon,
+  BriefcaseIcon,
+  GitHubIcon,
+  ExternalLinkIcon,
+} from "./components/ui/Icons";
 
 /**
- * Dedicated Draggable Item Component with bulletproof Drag vs Click detection.
- * Prevents opening modal when dragging, releasing, or throwing artifacts across the desk.
+ * Central art map — swap in real photos or new illustrations in one place.
+ */
+const PROJECT_ART = {
+  busbuddy: artBusbuddy,
+  "visual-hanoi": artHanoi,
+  omnitrix: artOmnitrix,
+  "noicee-dashboard": artNoicee,
+  "speech-recognition": null,
+  "coffee-about": null,
+  "floodsafe-overview": artFloodsafePortal,
+  "map-simulation": artFloodsafeMap,
+};
+
+const EXP_IMAGES = {
+  codefiesta: expCodefiesta,
+  sih2: artOmnitrix,
+  busbuddy: artBusbuddy,
+  xrvr: null,
+  figma: null,
+  sih1: null,
+};
+
+const HERO_ASSETS = {
+  avatar: avatarPortrait,
+  character: heroCharacter,
+};
+
+/**
+ * Draggable desk object with reliable click-vs-drag detection (GPU-only transforms).
  */
 function DraggableDeskArtifact({
   project,
@@ -36,21 +87,17 @@ function DraggableDeskArtifact({
   renderGraphic,
 }) {
   const isDraggingRef = useRef(false);
-  const pointerStartRef = useRef({ x: 0, y: 0, time: 0 });
+  const pointerStartRef = useRef({ x: 0, y: 0 });
 
   return (
     <motion.div
       drag
       dragConstraints={deskRef}
-      dragElastic={0.12}
+      dragElastic={0.08}
       dragMomentum={true}
       onPointerDown={(e) => {
         isDraggingRef.current = false;
-        pointerStartRef.current = {
-          x: e.clientX,
-          y: e.clientY,
-          time: Date.now(),
-        };
+        pointerStartRef.current = { x: e.clientX, y: e.clientY };
       }}
       onDragStart={() => {
         isDraggingRef.current = true;
@@ -60,26 +107,18 @@ function DraggableDeskArtifact({
         isDraggingRef.current = true;
       }}
       onDragEnd={() => {
-        // Keep isDragging true for a grace period to prevent mouseup/tap from triggering modal
         setTimeout(() => {
           isDraggingRef.current = false;
-        }, 180);
+        }, 160);
       }}
       onTap={(e) => {
         const dx = e.clientX - pointerStartRef.current.x;
         const dy = e.clientY - pointerStartRef.current.y;
-        const distance = Math.hypot(dx, dy);
-
-        // If pointer moved more than 6px or was dragged/thrown, DO NOT OPEN MODAL!
-        if (isDraggingRef.current || distance > 6) {
-          return;
-        }
-
+        if (isDraggingRef.current || Math.hypot(dx, dy) > 6) return;
         bringToFront(project.id);
         onOpenModal(project);
       }}
       onClick={(e) => {
-        // Prevent any synthetic click from firing if it was part of a drag/throw
         if (isDraggingRef.current) {
           e.preventDefault();
           e.stopPropagation();
@@ -91,410 +130,383 @@ function DraggableDeskArtifact({
         rotate: project.rotation,
       }}
       whileHover={{
-        scale: 1.04,
+        y: -4,
+        scale: 1.025,
         cursor: "grab",
-        transition: { duration: 0.15 },
+        transition: { duration: 0.16, ease: "easeOut" },
       }}
       whileTap={{
-        scale: 0.98,
+        scale: 0.99,
         cursor: "grabbing",
       }}
-      style={{
-        zIndex: zIndex || 10,
-      }}
+      style={{ zIndex: zIndex || 10 }}
       className="absolute cursor-grab touch-none select-none transform-gpu will-change-transform"
+      role="button"
+      tabIndex={0}
+      aria-label={`Open project notes for ${project.title}`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpenModal(project);
+        }
+      }}
     >
       {renderGraphic(project.type)}
     </motion.div>
   );
 }
 
+/**
+ * Computes well-spaced, non-overlapping 4x2 studio layout across desktop viewports.
+ */
+function computeDeskLayout(width, height) {
+  const isCompactH = height <= 760;
+  const matPadX = 28;
+  const topSafe = isCompactH ? 88 : 104;
+  const bottomSafe = isCompactH ? 18 : 28;
+  const usableW = Math.max(960, width - matPadX * 2);
+  const usableH = Math.max(520, height - topSafe - bottomSafe);
+
+  const colW = usableW / 4;
+  const row1Y = topSafe + (isCompactH ? 4 : Math.max(8, Math.round(usableH * 0.03)));
+  const row2Y = isCompactH
+    ? Math.min(height - 308, topSafe + 296)
+    : topSafe + Math.max(276, Math.round(usableH * 0.51));
+
+  const centerCol = (colIndex, itemW, nudge = 0) =>
+    Math.round(matPadX + colW * colIndex + (colW - itemW) / 2 + nudge);
+
+  return {
+    busbuddy: { x: centerCol(0, 224, -6), y: row1Y },
+    omnitrix: { x: centerCol(1, 224, 4), y: row1Y + (isCompactH ? 2 : 12) },
+    "noicee-dashboard": { x: centerCol(2, 212, -2), y: row1Y + 6 },
+    "visual-hanoi": { x: centerCol(3, 224, -12), y: row1Y + (isCompactH ? 6 : 16) },
+
+    "coffee-about": { x: centerCol(0, 206, 8), y: row2Y + (isCompactH ? 38 : 20) },
+    "speech-recognition": { x: centerCol(1, 238, -6), y: row2Y + (isCompactH ? 64 : 36) },
+    "floodsafe-overview": { x: centerCol(2, 224, 4), y: row2Y - (isCompactH ? 12 : 4) },
+    "map-simulation": { x: centerCol(3, 244, -10), y: row2Y + (isCompactH ? 26 : 16) },
+
+    pencil: {
+      x: Math.min(width - 52, Math.round(matPadX + usableW - 22)),
+      y: Math.round(topSafe + 8),
+    },
+  };
+}
+
 export default function App() {
-  const [activeView, setActiveView] = useState("cover"); // "cover" | "about" | "projects"
+  const [activeView, setActiveView] = useState(() => {
+    if (typeof window !== "undefined") {
+      const v = new URLSearchParams(window.location.search).get("view");
+      if (v === "cover" || v === "about" || v === "experience" || v === "projects") {
+        return v;
+      }
+    }
+    return "cover";
+  });
   const [selectedProject, setSelectedProject] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isGitHubHubOpen, setIsGitHubHubOpen] = useState(false);
-  const [topZIndex, setTopZIndex] = useState(15);
-  const [zIndexes, setZIndexes] = useState({
-    omnitrix: 12,
-    busbuddy: 11,
-    "noicee-dashboard": 10,
-    "coffee-about": 9,
-    "visual-hanoi": 8,
-    "speech-recognition": 7,
-    "map-simulation": 13,
-    "floodsafe-overview": 14,
+  const [topZIndex, setTopZIndex] = useState(20);
+  const [zIndexes, setZIndexes] = useState(() => {
+    const init = {};
+    projects.forEach((p, idx) => {
+      init[p.id] = 10 + idx;
+    });
+    return init;
   });
   const [positionsKey, setPositionsKey] = useState(0);
 
   const deskRef = useRef(null);
 
-  // Track window dimensions to spread items across the full available desk
-  const [windowDimensions, setWindowDimensions] = useState(() => ({
-    width: typeof window !== "undefined" ? window.innerWidth : 1600,
-    height: typeof window !== "undefined" ? window.innerHeight : 900,
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== "undefined" ? window.innerWidth : 1440,
+    height: typeof window !== "undefined" ? window.innerHeight : 820,
   }));
 
   useEffect(() => {
-    const handleResize = () => {
-      setWindowDimensions({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
+    const onResize = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
     };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // Compute well-balanced coordinates that spread across the entire desk width and height
-  const getSpreadPositions = useCallback(() => {
-    const w = windowDimensions.width;
-    const h = windowDimensions.height;
+  const isDesktopDesk = viewport.width >= 1024;
+  const spreadPositions = computeDeskLayout(viewport.width, viewport.height);
 
-    return {
-      // Zone 1: Far Left (Top) -> BusBuddy Campus Bus Notebook
-      busbuddy: {
-        x: Math.max(25, Math.round(w * 0.04)),
-        y: Math.max(90, Math.round(h * 0.11)),
-      },
-      // Zone 2: Far Left (Bottom) -> Coffee Mug (Philosophy & System Design)
-      "coffee-about": {
-        x: Math.max(35, Math.round(w * 0.06)),
-        y: Math.max(450, Math.round(h * 0.58)),
-      },
-      // Zone 3: Center-Left (Top) -> SIH Sovereign AI Omnitrix
-      omnitrix: {
-        x: Math.max(280, Math.round(w * 0.26)),
-        y: Math.max(90, Math.round(h * 0.13)),
-      },
-      // Zone 4: Center-Left (Bottom) -> Speech Recognition Cassette
-      "speech-recognition": {
-        x: Math.max(290, Math.round(w * 0.28)),
-        y: Math.max(460, Math.round(h * 0.63)),
-      },
-      // Zone 5: Center-Right (Top) -> Noicee Command Center Floppy Disk
-      "noicee-dashboard": {
-        x: Math.max(540, Math.round(w * 0.51)),
-        y: Math.max(90, Math.round(h * 0.12)),
-      },
-      // Zone 6: Center-Bottom -> FloodSafe Incident Command Clipboard
-      "floodsafe-overview": {
-        x: Math.max(490, Math.round(w * 0.48)),
-        y: Math.max(450, Math.round(h * 0.57)),
-      },
-      // Zone 7: Center-Right (Mid) -> "NO BUGS // JUST FEATURES" Sticker
-      sticker: {
-        x: Math.max(450, Math.round(w * 0.44)),
-        y: Math.max(370, Math.round(h * 0.45)),
-      },
-      // Zone 8: Right Side (Upper-Mid) -> Visual Hanoi Polaroid
-      "visual-hanoi": {
-        x: Math.min(w - 270, Math.max(760, Math.round(w * 0.72))),
-        y: Math.max(120, Math.round(h * 0.24)),
-      },
-      // Zone 9: Right Side (Lower-Mid) -> FloodSafe GIS Map Simulation
-      "map-simulation": {
-        x: Math.min(w - 330, Math.max(720, Math.round(w * 0.70))),
-        y: Math.max(440, Math.round(h * 0.55)),
-      },
-      // Zone 10: Far Right (Top) -> Yellow Drafting Pencil
-      pencil: {
-        x: Math.min(w - 80, Math.max(920, Math.round(w * 0.88))),
-        y: Math.max(110, Math.round(h * 0.18)),
-      },
-    };
-  }, [windowDimensions]);
-
-  const spreadPositions = getSpreadPositions();
-
-  const bringToFront = (id) => {
+  const bringToFront = useCallback((id) => {
     setTopZIndex((prev) => {
-      const next = prev >= 40 ? 15 : prev + 1;
+      const next = prev >= 50 ? 20 : prev + 1;
       setZIndexes((curr) => ({ ...curr, [id]: next }));
       return next;
     });
-  };
+  }, []);
 
-  const handleItemClick = (project) => {
-    setSelectedProject(project);
-    setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedProject(null);
-  };
-
-  const handleResetPositions = () => {
-    setPositionsKey((prev) => prev + 1);
-  };
-
-  // Component mapper for Nyren's real project artifacts
   const renderItemGraphic = (type) => {
     switch (type) {
-      case "omnitrix":
-        return <OmnitrixItem />;
       case "notebook":
-        return <NotebookItem />;
+        return <NotebookItem imageSrc={PROJECT_ART.busbuddy} />;
+      case "omnitrix":
+        return <OmnitrixItem imageSrc={PROJECT_ART.omnitrix} />;
       case "floppy":
-        return <FloppyDiskItem />;
+        return <FloppyDiskItem imageSrc={PROJECT_ART["noicee-dashboard"]} />;
       case "polaroid":
-        return <PolaroidItem />;
-      case "cassette":
-        return <CassetteItem />;
+        return <PolaroidItem imageSrc={PROJECT_ART["visual-hanoi"]} />;
       case "coffee":
-        return <CoffeeMugItem />;
-      case "map":
-        return <MapSimulationItem />;
+        return <CoffeeMugItem imageSrc={PROJECT_ART["coffee-about"]} />;
+      case "cassette":
+        return <CassetteItem imageSrc={PROJECT_ART["speech-recognition"]} />;
       case "clipboard":
-        return <FloodSafeOverviewItem />;
+        return <FloodSafeOverviewItem imageSrc={PROJECT_ART["floodsafe-overview"]} />;
+      case "map":
+        return <MapSimulationItem imageSrc={PROJECT_ART["map-simulation"]} />;
       default:
         return null;
     }
   };
 
+  const handleOpenProjectFromGitHub = (projectId) => {
+    setActiveView("projects");
+    const found = projects.find((p) => p.id === projectId);
+    if (found) {
+      bringToFront(found.id);
+      setSelectedProject(found);
+    }
+  };
+
   return (
-    <AnimatePresence mode="wait">
-      {/* 1. BOOK COVER LANDING VIEW (FULL SCREEN SPREAD) */}
-      {activeView === "cover" && (
-        <motion.div
-          key="cover-view"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.02 }}
-          transition={{ duration: 0.3 }}
-          className="w-screen h-screen overflow-hidden"
-        >
-          <BookCoverLanding
-            onOpenProjects={() => setActiveView("projects")}
-            onOpenAboutMe={() => setActiveView("about")}
-            onOpenExperience={() => setActiveView("experience")}
-            onOpenGitHub={() => setIsGitHubHubOpen(true)}
-          />
-        </motion.div>
-      )}
-
-      {/* 2. ABOUT ME ARCHITECTURAL DOSSIER VIEW (FULL SCREEN SPREAD) */}
-      {activeView === "about" && (
-        <motion.div
-          key="about-view"
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.02 }}
-          transition={{ duration: 0.3 }}
-          className="w-screen h-screen overflow-hidden"
-        >
-          <AboutMeSection
-            onBackToCover={() => setActiveView("cover")}
-            onGoToProjects={() => setActiveView("projects")}
-          />
-        </motion.div>
-      )}
-
-      {/* 3. EXPERIENCE ROADMAP VIEW (FULL SCREEN SPREAD) */}
-      {activeView === "experience" && (
-        <motion.div
-          key="experience-view"
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.02 }}
-          transition={{ duration: 0.3 }}
-          className="w-screen h-screen overflow-hidden"
-        >
-          <ExperienceSection
-            onBackToCover={() => setActiveView("cover")}
-            onGoToProjects={() => setActiveView("projects")}
-          />
-        </motion.div>
-      )}
-
-      {/* 4. 2D INTERACTIVE DESK VIEW (SPREAD ACROSS ENTIRE VIEWPORT) */}
-      {activeView === "projects" && (
-        <motion.div
-          key="projects-desk-view"
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          transition={{ duration: 0.35 }}
-          ref={deskRef}
-          className={`relative w-screen h-screen overflow-hidden select-none bg-desk-wood ${
-            isModalOpen ? "pointer-events-none" : ""
-          }`}
-        >
-          {/* Architect / Designer Cutting Mat in Center */}
-          <div className="absolute inset-3 sm:inset-5 rounded-2xl bg-cutting-mat shadow-2xl border-4 border-[#2f4f46] overflow-hidden pointer-events-none">
-            {/* Metric Grid Ruler Lines on Top Edge */}
-            <div className="absolute top-0 left-0 right-0 h-4 border-b border-white/10 flex justify-between px-6 text-[9px] font-mono text-emerald-400/50">
-              <span>0cm</span>
-              <span>10cm</span>
-              <span>20cm</span>
-              <span>30cm</span>
-              <span>40cm</span>
-              <span>50cm</span>
-              <span>60cm</span>
-              <span>70cm</span>
-              <span>80cm</span>
-              <span>90cm</span>
-              <span>100cm</span>
-              <span>110cm</span>
-              <span>120cm</span>
-            </div>
-            {/* Metric Grid Ruler Lines on Left Edge */}
-            <div className="absolute top-0 bottom-0 left-0 w-4 border-r border-white/10 flex flex-col justify-between py-6 text-[9px] font-mono text-emerald-400/50">
-              <span>0</span>
-              <span>10</span>
-              <span>20</span>
-              <span>30</span>
-              <span>40</span>
-              <span>50</span>
-              <span>60</span>
-              <span>70</span>
-            </div>
-
-            {/* Ambient Coffee Stain Rings Spread Naturally Across Mat */}
-            {/* Stain 1: Near bottom-left coffee mug */}
-            <CoffeeStain
-              className="absolute pointer-events-none"
-              style={{
-                left: `${spreadPositions["coffee-about"].x - 20}px`,
-                top: `${spreadPositions["coffee-about"].y - 20}px`,
-              }}
+    <>
+      <AnimatePresence mode="wait">
+        {activeView === "cover" && (
+          <motion.div
+            key="view-cover"
+            initial={{ opacity: 0.92 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            <BookCoverLanding
+              onOpenProjects={() => setActiveView("projects")}
+              onOpenAboutMe={() => setActiveView("about")}
+              onOpenExperience={() => setActiveView("experience")}
+              onOpenGitHub={() => setIsGitHubHubOpen(true)}
+              avatarSrc={HERO_ASSETS.avatar}
+              characterSrc={HERO_ASSETS.character}
             />
-            {/* Stain 2: Ambient ring on the right section */}
-            <CoffeeStain
-              className="absolute pointer-events-none transform scale-80"
-              style={{
-                left: `${spreadPositions["visual-hanoi"].x + 80}px`,
-                top: `${spreadPositions["visual-hanoi"].y + 160}px`,
-              }}
+          </motion.div>
+        )}
+
+        {activeView === "about" && (
+          <motion.div
+            key="view-about"
+            initial={{ opacity: 0.92 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+          >
+            <AboutMeSection
+              onBackToCover={() => setActiveView("cover")}
+              onGoToProjects={() => setActiveView("projects")}
+              avatarSrc={HERO_ASSETS.avatar}
             />
-          </div>
+          </motion.div>
+        )}
 
-          {/* Desk Lamp Ambient Glow */}
-          <div className="absolute inset-0 lamp-glow pointer-events-none z-10" />
+        {activeView === "experience" && (
+          <motion.div
+            key="view-experience"
+            initial={{ opacity: 0.92 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+          >
+            <ExperienceSection
+              onBackToCover={() => setActiveView("cover")}
+              onGoToProjects={() => setActiveView("projects")}
+              expImages={EXP_IMAGES}
+            />
+          </motion.div>
+        )}
 
-          {/* Top Desk Header / Navigation Bar */}
-          <header className="absolute top-3 left-4 sm:left-6 right-4 sm:right-6 z-30 flex items-center justify-between pointer-events-none">
-            <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto">
-              {/* Back to Book Cover Navigation Button */}
-              <button
-                onClick={() => setActiveView("cover")}
-                className="px-3 py-1.5 bg-[#facc15] hover:bg-[#eab308] text-slate-950 border-2 border-slate-950 rounded-lg font-mono text-xs font-bold shadow-[2px_2px_0px_#0f172a] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                title="Return to Book Cover Landing Page"
+        {activeView === "projects" && (
+          <motion.div
+            key="view-projects"
+            initial={{ opacity: 0.92 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            ref={deskRef}
+            style={{ backgroundImage: `url(${woodDesk})` }}
+            className={`relative w-full surface-wood ${
+              isDesktopDesk ? "h-screen overflow-hidden select-none" : "min-h-screen pb-8"
+            }`}
+          >
+            {/* Sage rubber cutting mat (desktop full-bleed absolute; mobile wraps grid cleanly) */}
+            {isDesktopDesk && (
+              <div
+                style={{ backgroundImage: `url(${cuttingMat})` }}
+                className="surface-mat rounded-[10px] border border-[#3a5248]/70 shadow-book overflow-hidden absolute inset-3 sm:inset-4 pointer-events-none"
               >
-                <BookOpenIcon className="w-3.5 h-3.5 text-slate-950" />
-                <span>Book Cover</span>
-              </button>
-
-              <button
-                onClick={() => setActiveView("about")}
-                className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-950 border-2 border-slate-950 rounded-lg font-mono text-xs font-bold shadow-[2px_2px_0px_#0f172a] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                title="Open About Me Dossier"
-              >
-                <UserIcon className="w-3.5 h-3.5 text-slate-950" />
-                <span>About Me</span>
-              </button>
-
-              <button
-                onClick={() => setActiveView("experience")}
-                className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-950 border-2 border-slate-950 rounded-lg font-mono text-xs font-bold shadow-[2px_2px_0px_#0f172a] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                title="Open Experience Roadmap"
-              >
-                <BriefcaseIcon className="w-3.5 h-3.5 text-slate-950" />
-                <span>Experience</span>
-              </button>
-
-              <div className="hidden md:flex items-center gap-2.5 bg-[#111c19]/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-emerald-900/60 shadow-lg">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <h1 className="font-mono text-xs font-bold text-emerald-300 tracking-wider">
-                  2D DESK
-                </h1>
-                <span className="text-[10px] font-mono text-emerald-400/60 border-l border-emerald-900/80 pl-2.5">
-                  Drag & Toss anywhere • Click to inspect GDD
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pointer-events-auto">
-              <a
-                href="./resume.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-1.5 bg-[#fef08a] hover:bg-[#fde047] text-slate-950 font-mono text-xs font-bold rounded-lg shadow-md transition-all active:scale-95 flex items-center gap-1.5 border border-slate-950"
-                title="View & Download Mayank's Resume (PDF)"
-              >
-                <span>Resume (PDF)</span>
-              </a>
-
-              <button
-                onClick={handleResetPositions}
-                className="px-3 py-1.5 bg-[#111c19]/90 hover:bg-[#1a2c27] text-emerald-300 border border-emerald-900/70 rounded-lg font-mono text-xs shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                title="Reset items across full desk layout"
-              >
-                <span>Reset Desk</span>
-              </button>
-
-              <button
-                onClick={() => setIsGitHubHubOpen(true)}
-                className="px-3 py-1.5 bg-[#161b22] hover:bg-[#21262d] text-emerald-300 border-2 border-emerald-500/70 rounded-lg font-mono text-xs font-bold shadow-[2px_2px_0px_#042f2e] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer group"
-                title="Open Nyren's GitHub Dev Hub (Terminal, Repos & Commit Log)"
-              >
-                <GitHubIcon className="w-3.5 h-3.5 text-emerald-400 group-hover:rotate-12 transition-transform" />
-                <span>GitHub Hub</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
-              </button>
-            </div>
-          </header>
-
-          {/* Instructions Card Note Pinned at Top-Left */}
-          <InstructionsNote initial={{ x: 28, y: 56 }} />
-
-          {/* Draggable Ambient Desk Props Spread Across Center & Far Right */}
-          <React.Fragment key={`decorations-${positionsKey}`}>
-            <DraggablePencil initial={spreadPositions.pencil} rotation={26} deskRef={deskRef} />
-            <DraggableSticker initial={spreadPositions.sticker} rotation={-6} deskRef={deskRef} />
-          </React.Fragment>
-
-          {/* Main Draggable Interactive Project Artifacts Spread Over Full Canvas */}
-          <div key={`projects-${positionsKey}`} className="relative w-full h-full">
-            {projects.map((proj) => {
-              const pos = spreadPositions[proj.id] || proj.initialPos;
-
-              return (
-                <DraggableDeskArtifact
-                  key={proj.id}
-                  project={proj}
-                  initialPos={pos}
-                  zIndex={zIndexes[proj.id]}
-                  bringToFront={bringToFront}
-                  onOpenModal={handleItemClick}
-                  deskRef={deskRef}
-                  renderGraphic={renderItemGraphic}
+                <div className="absolute inset-0 mat-grid opacity-90" />
+                <div className="hidden md:flex absolute top-1 left-6 right-6 justify-between font-mono text-[9px] text-[#ded6c0]/35">
+                  {["0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"].map(
+                    (cm) => (
+                      <span key={cm}>{cm}</span>
+                    )
+                  )}
+                </div>
+                <CoffeeStain
+                  className="absolute"
+                  style={{
+                    left: `${spreadPositions["coffee-about"].x + 12}px`,
+                    top: `${spreadPositions["coffee-about"].y + 18}px`,
+                  }}
                 />
-              );
-            })}
-          </div>
+              </div>
+            )}
 
-          {/* Single Reusable Game Design Document (GDD) Modal */}
-          {isModalOpen && selectedProject && (
-            <Modal project={selectedProject} onClose={handleCloseModal} />
-          )}
-        </motion.div>
-      )}
+            {/* Soft warm studio lamp vignette */}
+            <div className="fixed inset-0 studio-vignette z-10 pointer-events-none" />
 
-      {/* Global Interactive Doodled GitHub Dev Hub Modal */}
-      <GitHubDevHub
-        isOpen={isGitHubHubOpen}
-        onClose={() => setIsGitHubHubOpen(false)}
-        onSelectProject={(projectId) => {
-          setActiveView("projects");
-          const proj = projects.find((p) => p.id === projectId);
-          if (proj) {
-            bringToFront(proj.id);
-            handleItemClick(proj);
-          }
-        }}
-      />
-    </AnimatePresence>
+            {/* Clean minimal desk toolbar */}
+            <header className="relative lg:absolute top-0 lg:top-3 left-0 lg:left-6 right-0 lg:right-6 z-30 px-3 pt-3 lg:p-0 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <button
+                  onClick={() => setActiveView("cover")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#e6c46a] hover:bg-[#dcb553] text-[#1d1a16] border border-[#1d1a16]/50 rounded-[2px] font-mono text-[11.5px] font-medium shadow-paper transition-colors cursor-pointer"
+                >
+                  <BookOpenIcon className="w-3.5 h-3.5" />
+                  <span>Cover</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveView("about")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#f6f0e4] hover:bg-[#e9e0cd] text-[#221f1c] border border-[#221f1c]/25 rounded-[2px] font-mono text-[11.5px] shadow-paper transition-colors cursor-pointer"
+                >
+                  <UserIcon className="w-3.5 h-3.5" />
+                  <span>About</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveView("experience")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#f6f0e4] hover:bg-[#e9e0cd] text-[#221f1c] border border-[#221f1c]/25 rounded-[2px] font-mono text-[11.5px] shadow-paper transition-colors cursor-pointer"
+                >
+                  <BriefcaseIcon className="w-3.5 h-3.5" />
+                  <span>Experience</span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <a
+                  href="./resume.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#f6f0e4] hover:bg-[#e9e0cd] text-[#221f1c] border border-[#221f1c]/25 rounded-[2px] font-mono text-[11.5px] shadow-paper transition-colors"
+                >
+                  <span>Resume</span>
+                  <ExternalLinkIcon className="w-3 h-3 opacity-70" />
+                </a>
+
+                {isDesktopDesk && (
+                  <button
+                    onClick={() => setPositionsKey((prev) => prev + 1)}
+                    className="px-2.5 py-1.5 bg-[#1b2b25]/85 hover:bg-[#243830] text-[#dfd8c5] border border-[#dfd8c5]/20 rounded-[2px] font-mono text-[11.5px] transition-colors cursor-pointer"
+                    title="Tidy artifacts back into place"
+                  >
+                    Tidy desk
+                  </button>
+                )}
+
+                <button
+                  onClick={() => setIsGitHubHubOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#221f1c] hover:bg-[#38322c] text-[#f6f0e4] border border-[#f6f0e4]/15 rounded-[2px] font-mono text-[11.5px] shadow-paper transition-colors cursor-pointer"
+                >
+                  <GitHubIcon className="w-3.5 h-3.5" />
+                  <span>GitHub</span>
+                </button>
+              </div>
+            </header>
+
+            {/* Desktop interactive draggable desk */}
+            {isDesktopDesk ? (
+              <>
+                <div className="absolute top-[60px] left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+                  <DeskHintNote />
+                </div>
+
+                <React.Fragment key={`desk-${positionsKey}`}>
+                  <DraggablePencil
+                    initial={spreadPositions.pencil}
+                    rotation={20}
+                    deskRef={deskRef}
+                  />
+
+                  <div className="relative w-full h-full">
+                    {projects.map((proj) => (
+                      <DraggableDeskArtifact
+                        key={proj.id}
+                        project={proj}
+                        initialPos={spreadPositions[proj.id] || proj.initialPos}
+                        zIndex={zIndexes[proj.id]}
+                        bringToFront={bringToFront}
+                        onOpenModal={(p) => setSelectedProject(p)}
+                        deskRef={deskRef}
+                        renderGraphic={renderItemGraphic}
+                      />
+                    ))}
+                  </div>
+                </React.Fragment>
+              </>
+            ) : (
+              /* Clean scrollable studio mat grid on tablet & mobile */
+              <div
+                style={{ backgroundImage: `url(${cuttingMat})` }}
+                className="relative z-20 mx-3 mt-4 surface-mat rounded-[10px] border border-[#3a5248]/70 shadow-book overflow-hidden px-5 pt-7 pb-12"
+              >
+                <div className="absolute inset-0 mat-grid opacity-90 pointer-events-none" />
+                <p className="relative text-center font-hand text-base text-[#e8dfcb] mb-7">
+                  tap any piece to read the notes
+                </p>
+                <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-8 justify-items-center max-w-2xl mx-auto">
+                  {projects.map((proj) => (
+                    <button
+                      key={proj.id}
+                      onClick={() => setSelectedProject(proj)}
+                      style={{ transform: `rotate(${proj.rotation * 0.45}deg)` }}
+                      className="cursor-pointer transition-transform hover:scale-[1.03] active:scale-[0.98]"
+                      aria-label={`Open project notes for ${proj.title}`}
+                    >
+                      {renderItemGraphic(proj.type)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Project dossier modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <Modal
+            project={selectedProject}
+            previewImage={PROJECT_ART[selectedProject.id]}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Honest live GitHub archive modal */}
+      <AnimatePresence>
+        {isGitHubHubOpen && (
+          <GitHubDevHub
+            isOpen={isGitHubHubOpen}
+            onClose={() => setIsGitHubHubOpen(false)}
+            onSelectProject={handleOpenProjectFromGitHub}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 }
