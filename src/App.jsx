@@ -90,24 +90,28 @@ function DraggableDeskArtifact({
         y: initialPos.y,
         rotate: project.rotation,
       }}
-      whileHover={{
-        scale: 1.07,
-        y: -4,
-        filter: "drop-shadow(0 16px 20px rgba(0, 0, 0, 0.45))",
-        cursor: "grab",
-        transition: { duration: 0.16 },
-      }}
-      whileTap={{
-        scale: 0.98,
-        y: 0,
-        cursor: "grabbing",
-      }}
+      whileHover={{ cursor: "grab" }}
+      whileTap={{ cursor: "grabbing" }}
       style={{
         zIndex: zIndex || 10,
       }}
       className="absolute cursor-grab touch-none select-none transform-gpu will-change-transform"
     >
-      {renderGraphic(project.type)}
+      <motion.div
+        whileHover={{
+          scale: 1.035,
+          y: -3,
+          filter: "drop-shadow(0 12px 16px rgba(0, 0, 0, 0.38))",
+          transition: { duration: 0.18, ease: "easeOut" },
+        }}
+        whileTap={{
+          scale: 0.98,
+          y: 0,
+          transition: { duration: 0.1 },
+        }}
+      >
+        {renderGraphic(project.type)}
+      </motion.div>
     </motion.div>
   );
 }
